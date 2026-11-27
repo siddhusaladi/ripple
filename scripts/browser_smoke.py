@@ -85,9 +85,33 @@ with sync_playwright() as p:
     play_and_check(page, "delivery crate")
     shot(page, "4-delivery-crate-failure.png")
 
-    page.locator("[data-el=reset]").click()
-    if page.locator(".object.selected").count() != 0:
-        failures.append("reset did not clear the selection")
+    # Keyboard (B4): after choosing an object with its button, Space must replay with that edit,
+    # not "click" the still-focused button again (which removed the edit).
+    page.locator(".object", has_text="Trash can").click()
+    page.keyboard.press("Space")
+    page.wait_for_timeout(300)
+    selected = page.locator(".object.selected").all_inner_texts()
+    play_label = text(page, "[data-el=play]")
+    if not selected or not selected[0].startswith("Trash can") or "Pause" not in play_label:
+        failures.append(f"Space after choosing the trash can did not replay it: selected={selected}, play button={play_label!r}")
+    # Same after clicking the speed button: Space pauses playback and leaves the speed alone.
+    speed_before = text(page, "[data-el=speed]")
+    page.locator("[data-el=speed]").click()
+    speed_after_click = text(page, "[data-el=speed]")
+    page.keyboard.press("Space")
+    page.wait_for_timeout(300)
+    if text(page, "[data-el=speed]") != speed_after_click or speed_after_click == speed_before:
+        failures.append(f"Space after clicking the speed button changed the speed: {speed_before} -> {speed_after_click} -> {text(page, '[data-el=speed]')}")
+    if "Resume" not in text(page, "[data-el=play]"):
+        failures.append(f"Space after clicking the speed button did not pause: play button={text(page, '[data-el=play]')!r}")
+
+    reset = page.locator("[data-el=reset]")
+    if reset.is_enabled():
+        reset.click()
+        if page.locator(".object.selected").count() != 0:
+            failures.append("reset did not clear the selection")
+    else:  # report instead of timing out on a disabled button, so earlier mismatches still print
+        failures.append("reset was disabled before the reset check: an earlier step lost the edit")
     print("attempts:", " | ".join(text(page, "[data-el=attemptList]").splitlines()))
     browser.close()
 

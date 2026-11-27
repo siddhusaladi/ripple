@@ -52,7 +52,8 @@ differs from the headless simulation or the console shows errors.
 3. Press **Replay** and watch the chain reaction. The result panel explains
    what changed, using the simulation's own events.
 4. **Rewind** keeps your change and returns to the start; **Reset** removes
-   it. Space plays and pauses; R rewinds.
+   it. Space plays and pauses (even when a button has focus; Enter presses a
+   focused button); R rewinds.
 
 ## Puzzle 001 at a glance
 

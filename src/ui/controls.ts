@@ -76,10 +76,12 @@ export class Controls {
       this.el.speed!.textContent = tl.ticksPerSecond === 2 ? "1×" : "2.5×";
     });
     window.addEventListener("keydown", (e) => {
-      if (e.target instanceof HTMLElement && e.target.tagName === "BUTTON" && e.key === " ") return;
       if (e.key === " ") {
+        // Space always means play/pause, even when a panel button has focus. preventDefault stops
+        // the browser from also "clicking" the focused button: on an object button that click
+        // removed the player's edit (BUG_LOG B4). Enter still activates a focused button.
         e.preventDefault();
-        this.command(() => this.playPause());
+        if (!e.repeat) this.command(() => this.playPause());
       } else if (e.key === "r" || e.key === "R") {
         this.command(() => tl.rewind());
       }

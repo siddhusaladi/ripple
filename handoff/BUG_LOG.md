@@ -68,3 +68,64 @@ debugging story. If a better one comes up, record it in full.
 - **Agent role:** the agent wrote the smoke script, found and fixed the
   script's silent-failure bug, formed and tested the hypothesis, and
   implemented the fix. **Student review pending.**
+
+## B4 Space after choosing an object removed the edit instead of replaying (UI) — fixed
+
+- **Found:** session 4 (2026-11-27, Akshay), while playing the game in Chrome
+  (Claude-in-Chrome extension, real 1400 × 683 viewport) during the
+  browser-verification pass. Not caught before: `scripts/browser_smoke.py`
+  never pressed a key.
+- **Symptom:** the README says "Space plays and pauses". Click the
+  **Trash can** button, then press Space: nothing plays, the button loses its
+  green "selected" border, and the story text goes back to "Pick one object to
+  change". The edit was silently removed. First seen in a related form: after
+  clicking the **1×** speed button, Space toggled the speed back instead of
+  resuming playback.
+- **Reproduction:** `npm run dev`, open the page, click the Trash can
+  button (not the sprite), press Space. Observed in Chrome:
+  `selected=[] tick=t = 0 s play-btn=▶ Replay`.
+- **Failing check first:** added a keyboard section to
+  `scripts/browser_smoke.py` (choose the trash can with its button → Space →
+  expect "⏸ Pause" with the trash can still selected; click the speed button →
+  Space → expect a pause and an unchanged speed). Before any fix it failed:
+  `FAILED: 4 mismatches`, exit code 1
+  (`docs/evidence/b4-smoke-before-fix.txt`). On the first attempt the script
+  crashed with a 30 s timeout on the disabled Reset button instead of listing
+  the mismatches, the same "hidden failure" problem as in B3. Fixed it to
+  report a disabled Reset as a mismatch.
+- **Investigation:**
+  1. The model was right: the simulation result and the trash-can choice were
+     both correct until Space was pressed. So the extra input came from the
+     browser.
+  2. `Controls` registered a window `keydown` handler that **returned early
+     for Space when the target was a `BUTTON`** and let the browser's default
+     happen. The browser's default for Space on a focused button is to click
+     it. Clicking the panel button focused it, so Space "clicked" the Trash
+     can button a second time, and `TimelineController.select` treats choosing
+     the same edit twice as "clear it".
+  3. Why the guard existed: without it, Space on a focused **Play** button
+     would run the shortcut handler (play) *and* the button's click (pause),
+     so nothing would happen. The guard fixed that one button and broke all the
+     others (object buttons, speed, Rewind, Reset).
+  4. Hypothesis: calling `preventDefault()` on Space's `keydown` stops the
+     browser from clicking the focused button, so the handler can always own
+     Space. Tested in the live page in Chrome (Claude-in-Chrome) with a
+     capture-phase listener and a click counter on the Trash can button:
+     after Space, `clicks` stayed at 1 (the mouse click only) and the trash can
+     stayed selected. Confirmed.
+- **Cause:** a keyboard shortcut that deferred to the browser's default
+  button activation, which re-clicked whichever panel button had focus.
+- **Fix:** the `keydown` handler now always handles Space: `preventDefault()`
+  and then play/pause, ignoring auto-repeat (`src/ui/controls.ts`). Enter
+  still activates a focused button for keyboard users.
+- **Verification:** `scripts/browser_smoke.py` passed twice in a row after the
+  fix (`docs/evidence/b4-smoke-after-fix.txt`, exit code 0). Also checked by
+  hand in Chrome: Trash can button → Space → playing at t=2 with the trash can
+  selected → Space → paused. `npm test` 52/52. Only Chrome was tested.
+- **Agent role:** the agent found the bug while driving Chrome during the
+  verification pass Akshay asked for, wrote the failing check, ran the
+  experiment, and implemented the fix. The design choice, Space means
+  play/pause everywhere as the README promised, was the agent's. The
+  alternative was to blur panel buttons after mouse clicks, which keeps
+  browser-standard Space activation for keyboard users. **Akshay's review is
+  pending.**
