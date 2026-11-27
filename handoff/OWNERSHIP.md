@@ -11,8 +11,8 @@ honestly. Do not mark a review done on a student's behalf.
 |---|---|---|---|---|
 | Puzzle 001 spec and simulation rules | `docs/puzzle-spec.md`, `handoff/PROJECT_SPEC.md` | Siddharth | Scenario expectations: Siddharth (project prompt). Topology and derivation: agent, session 1 | ❌ pending |
 | Simulation engine | `src/simulation/`, `src/puzzles/loadPuzzle.ts` | Siddharth | agent, session 1 | ❌ pending |
-| Game layer: playback, Phaser scene, controls | `src/game/`, `src/ui/`, `src/main.ts` | **undecided**. Was planned for Akshay, but the agent built it in Siddharth's session 2 at Siddharth's request | agent, session 2 | ❌ pending |
-| Puzzle 002 + daily selection | (not yet written) | Akshay (proposed, NEXT_TASKS T2) | — | — |
+| Game layer: playback, Phaser scene, controls | `src/game/`, `src/ui/`, `src/main.ts` | **Akshay** (decided by Akshay, session 4; Siddharth to confirm) | agent, session 2 (Siddharth); additions agent-assisted in session 4 (Akshay): seek/step, ghosts, labels, banner, B4 fix | ❌ pending: Akshay must play and review |
+| Puzzle 002 + daily selection | (not written) | dropped as Akshay's component in session 4; remains a planned extension | — | — |
 | Assets integration, evidence, presentation | `docs/`, `public/assets/` | shared | agent, sessions 1–2 | ❌ pending |
 
 **Open issue:** the course requires each student to own at least one
@@ -25,3 +25,4 @@ proposed fix; the students should confirm the split.
 |---|---|---|---|
 | 1 (2026-11-25) | Siddharth | Wrote the project specification: concept, four scenarios and their timings, rules, rejection criteria. Ran the session; asked for a review checkpoint | Claude Code: scaffold, topology, derivation, engine, tests, demo, docs |
 | 2 (2026-11-25) | Siddharth | Directed the frontend scope; provisionally approved D2 (diagonal trail) | Claude Code: review of session 1, TimelineController, GameScene, controls, asset integration, browser smoke test, mutation checks, B3 fix, handoff audit (`CLAUDE.md`, `COURSE_REQUIREMENTS.md`) |
+| 4 (2026-11-27) | Akshay | Chose to own the game layer and approved the feature list (scrubbing, ghost, labels, layout). Ran the session | Claude Code: browser verification, B4 find/fix, seek/step/ghost (test-first), UI, docs. Akshay has **not yet** reviewed this code |

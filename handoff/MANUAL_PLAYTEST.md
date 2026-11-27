@@ -17,12 +17,17 @@ Expected values come from README §Puzzle 001 / `docs/puzzle-spec.md`.
 | 3 | Rewind, pick **Trash can** | Maya visibly takes the longer route (+4), crosses at 16 after the car; safe at 20 | | |
 | 4 | Rewind, pick **Delivery crate** | Cyclist visibly detours (+3), reaches side junction at 11 not 8; Maya still hit at 12 | | |
 | 5 | During any run: pause / resume, switch 1× ↔ 2.5× | Playback pauses/resumes and changes speed; the outcome does not change | | |
-| 6 | Drag/click the timeline to scrub back and forth | Sprites jump to matching positions; markers line up with the events | | |
+| 6 | After pressing Play, drag the timeline back and forth (this feature was missing until session 4) | Sprites jump to matching positions; playback pauses; markers line up with the events | | |
 | 7 | Press **Reset** (undo your change and rewind) | Scene returns to the original layout; next replay shows the accident again | | |
 | 8 | Repeat any scenario twice | Identical result and ticks both times | | |
 | 9 | Check the explanation text and event log after each run | Text matches what you saw on screen | | |
 | 10 | Watch the console throughout | No errors | | |
 | 11 | Resize the window to ~1280 and ~1024 wide | Layout is still usable (only 1400×860 has been checked so far) | | |
+
+| 12 | Choose an object with its **button**, then press Space (B4) | Replay starts with the edit still selected | | |
+| 13 | During a trash-can or crate replay, look for cyan figures | A cyan ghost walks the original route where the replay differs; after t=12 a red ghost Maya lies in the crossing | | |
+| 14 | While paused or finished, press ← / → | Steps one second at a time | | |
+| 15 | Look at the map and finish a run | HOME/CAFE tags readable; outcome banner top-left of the map | | |
 
 Anything that fails: log it in `BUG_LOG.md` (symptom, reproduction, then
 investigation).

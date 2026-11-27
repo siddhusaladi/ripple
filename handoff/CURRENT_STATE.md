@@ -1,58 +1,51 @@
 # Current State
 
-_Updated in session 3 (2026-11-26, Siddharth): docs re-verified against the
-repo. Last code commit: `8f91747`. Session 2 (through `a736354`) is pushed to
-`origin/main`._
+_Updated in session 4 (2026-11-27, Akshay). Last code commit: `af95878`.
+**Not pushed to GitHub** (see Risks)._
 
 ## Works (verified this session)
 
-- **Playable MVP in the browser** (`npm run dev`). The player watches the
-  accident, rewinds, picks one of three objects (panel button or click in the
-  scene), replays, and gets a success or failure banner with an
-  event-derived explanation. Also: pause/resume, Reset, 1× / 2.5× speed, a
-  timeline with crash/wait/arrival markers, attempt history, and a player
-  event log.
-- Art: Kenney RPG Urban Pack (CC0), committed under `public/assets/`.
-- Headless simulation of Puzzle 001, with all four scenarios matching
-  `docs/puzzle-spec.md`. `npm run demo:headless` prints the real event logs.
-- `npm test`: **52 passed / 52** in 8 test files (re-run session 3): scenarios, determinism, reset,
-  validation, headless, report, timeline (incl. browser-pose = headless
-  snapshot at every tick), sprites (art agrees with the graph).
-- `npm run build`: passes. The production build also passes the browser smoke
-  test.
-- `scripts/browser_smoke.py` (optional, needs Google Chrome + `uv`): plays all
-  four scenarios in headless Chrome. Outcomes and end ticks match the headless
-  demo, with no console errors. It passed 3× on the dev server and 1× on the
-  production build (`docs/evidence/browser-smoke-output.txt`, screenshots in
-  `docs/evidence/screenshots/`). Re-run on the dev server in session 3: passed.
-- **Human playtest:** only the traffic-light scenario has been played by a
-  student. Checklist for the rest: `handoff/MANUAL_PLAYTEST.md`.
-- Baseline tag `start` (`9dcdf7d`) is on GitHub; the scenario tests fail
-  there (14/14).
+- **Playable MVP** (`npm run dev`). Played by the agent in real Chrome
+  (Claude-in-Chrome): original accident at t=12; traffic light → car waits
+  12–14, Maya safe at 16, end 24; trash can → +4 detour, Maya crosses at 16,
+  safe at 20, end 21; delivery crate → cyclist +3, side junction at 11, Maya
+  still hit at 12, end 13. Rewind, Reset, R, Space, speed toggle, canvas
+  click selection: all work. No console errors.
+- **New in session 4 (Akshay's game-layer component):**
+  - Timeline scrubbing (drag the track) and ←/→ one-tick stepping, once a run
+    has started (`TimelineController.seek/step`, tested).
+  - Ghosts of the original morning: cyan silhouettes where an actor's replay
+    differs from the original; red when that actor died in the original
+    (`TimelineController.ghostPose`, tested against the headless baseline).
+  - HOME/CAFE name tags, an outcome banner over the map, compact panel, car
+    drawn behind the stop line instead of on the crosswalk.
+  - Bug B4 fixed (Space after choosing an object removed the edit).
+- `npm test`: **64 passed / 64** in 8 files. `npm run build`: passes.
+- `scripts/browser_smoke.py`: now also checks Space after button clicks.
+  Before the B4 fix: 4 mismatches; after: passed (evidence in `docs/evidence/b4-*`).
+- Start comparison re-run this session: `start` → 14 failed (exit 1); now 14/14.
 
 ## Incomplete
 
-- **Student ownership:** every line so far was written by the agent during
-  Siddharth's sessions. Akshay has no contributions yet, and neither student
-  has reviewed session 2's code. This is the top grading risk (see
-  `COURSE_REQUIREMENTS.md` §A).
-- Slide decisions not yet chosen by the students; the slide deck isn't started.
-- Student EIDs and contact email are placeholders (`docs/proposal-feedback.md`).
-- Daily puzzle system: planned only (one puzzle exists).
-- Polish not done: no on-map labels for "home"/"cafe"; layout tested only at
-  1400 × 860 desktop.
+- **No student has played the session-4 features by hand.** Akshay must play
+  them and be able to explain `seek/step/ghostPose` (`MANUAL_PLAYTEST.md`).
+- Ownership must still be confirmed by both students in `OWNERSHIP.md`.
+- Slide decisions not chosen; deck not started; EIDs/email still placeholders.
+- Layout at 1280/1024 and below 900 px not measured (the extension could not
+  resize the viewport; checked at 1400×683 and 1512×690 only).
+- Daily puzzles: planned only.
 
 ## Broken
 
-Nothing known.
+Nothing known in the code.
 
 ## Risks
 
+- **Environment (Akshay's Mac):** the repo is on the iCloud-synced Desktop and
+  the disk is 99% full, so macOS evicts files (3,000+ `dataless` files incl.
+  `node_modules`). `tsc`, `vite`, `vitest` and `git status` stalled for minutes;
+  `headless.test.ts` timed out (5 s) for this reason, then passed on rerun.
+  **The live demo could stall.** Fix before Dec 1: free disk space, or clone
+  the repo to a non-synced folder (e.g. `~/dev/ripple`) and run from there.
+- Session-4 commits are only local until someone runs `git push`.
 - Ownership (above).
-- The debugging story (B3) is real but modest; no simulation bug has occurred.
-- Consistency tests ≠ correctness tests (DECISIONS D4). Correctness depends on
-  the hand-derived expectations in `docs/puzzle-spec.md`.
-
-## Known limitations
-
-README §Known limitations.

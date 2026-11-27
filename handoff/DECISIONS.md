@@ -141,3 +141,22 @@ they own and can defend. Candidates are marked ★.
 - **Why:** keeps one consistent, licensed art source. The light's color comes
   from simulation state, so it can never disagree with the car's behavior.
 - **Code:** `src/game/sprites.ts`, `src/game/GameScene.ts`.
+
+## D8 Scrubbing and ghosts read existing results; nothing is re-simulated — made (session 4, Akshay)
+
+- **Problem:** players need to inspect the moment a chain reaction diverges
+  and to see what the edit changed, without breaking D5 (UI never computes outcomes).
+- **Selected:** `seek/step` only move the playhead over the precomputed
+  `snapshots`; `ghostPose` reads the unedited `baseline` result the controller
+  already holds. Scrubbing is allowed only after Play, so it cannot reveal an
+  outcome early.
+- **Alternatives:** re-run the simulation up to the scrubbed tick; or record a
+  diff of routes and draw static path lines.
+- **Why:** both results already exist as complete per-tick snapshots, so a
+  lookup is exact and cheap, and the ghost is the headless original run by construction.
+- **Code:** `src/game/TimelineController.ts` (`465080a`), `src/game/GameScene.ts`, `src/ui/controls.ts` (`af95878`).
+- **Evidence:** 10 tests written first and failing
+  (`docs/evidence/game-layer-tests-before-implementation.txt`), now passing,
+  including "every ghost is the headless original run's state at that tick" and
+  "scrubbing never changes the outcome".
+- **Student status:** Akshay chose the features; he has not yet reviewed the code.

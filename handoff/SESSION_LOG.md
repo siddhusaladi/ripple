@@ -78,3 +78,34 @@ the student playtest.
 
 **No code changes.** Next: T0 manual playtest, then decide on the
 ownership split before starting T2.
+
+## Session 4 — 2026-11-27 — Akshay (Claude Code, Opus 5.5)
+
+**Starting point:** `901a919`, clean, in sync with origin. `npm ci && npm test`
+52/52, build OK (local Node 24.3.0, not 22; works).
+
+**Ownership decision (Akshay):** Akshay owns the game layer and adds to it
+(chosen over Puzzle 002 + daily picker).
+
+**Verification:** played all four scenarios, Rewind/Reset/R/Space/speed and
+canvas selection in real Chrome via Claude-in-Chrome. All outcomes match the
+spec. Found B4. Re-ran the start comparison (14 failed at `start`, 14 pass now).
+
+**Work:**
+- `4c049dc` B4 fix + keyboard smoke check (fail-before/pass-after evidence).
+- `465080a` `TimelineController.seek/step/ghostPose`, test-first (10 tests
+  failed first: `docs/evidence/game-layer-tests-before-implementation.txt`).
+- `af95878` scrubbing UI, arrow keys, ghosts, HOME/CAFE labels, banner,
+  compact panel, car offset.
+- Docs commit: handoff files, D8, MANUAL_PLAYTEST rows 12–15.
+
+**Tests:** `npm test` 64/64; build OK; `scripts/browser_smoke.py` on the final UI: PASSED (exit 0).
+
+**Environment problem:** the repo is on an iCloud-synced Desktop with the disk
+99% full; evicted (`dataless`) files made tools stall for minutes. The agent
+worked from a clone in its scratchpad and fast-forwarded the Desktop repo at
+the end. `npx`/`npm run dev` also hung inside the agent sandbox; running
+`node node_modules/vite/bin/vite.js` directly worked.
+
+**Not pushed** (the agent's push was blocked by its permission system).
+Next: NEXT_TASKS T0 (push, fix environment), then T1.

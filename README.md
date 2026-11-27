@@ -51,7 +51,10 @@ differs from the headless simulation or the console shows errors.
    delivery crate.
 3. Press **Replay** and watch the chain reaction. The result panel explains
    what changed, using the simulation's own events.
-4. **Rewind** keeps your change and returns to the start; **Reset** removes
+4. Cyan "ghosts" show where people were in the original morning (red: where
+   Maya would have died). After pressing Play, drag the timeline or press ←/→
+   to step through it.
+5. **Rewind** keeps your change and returns to the start; **Reset** removes
    it. Space plays and pauses (even when a button has focus; Enter presses a
    focused button); R rewinds.
 
@@ -111,7 +114,7 @@ handoff/          spec, current state, next tasks, decisions, bugs, ownership, s
   consistency, not correctness. They passed even with core rules
   deliberately broken; correctness rests on the hand-derived scenario tests
   (`handoff/DECISIONS.md` D4).
-- Layout has been checked at desktop size (1400 × 860) only.
+- Layout has been checked at 1400 × 683 and 1512 × 690 viewports only.
 
 ## Resuming development (new developer or new Claude Code session)
 

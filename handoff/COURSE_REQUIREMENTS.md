@@ -12,9 +12,9 @@ Status: ✅ done and evidenced · 🟡 partial · ❌ missing
 | Item | Status | Evidence / gap |
 |---|---|---|
 | Component 1: deterministic simulation engine (routing, signals, obstacles, collisions, tick order) | ✅ | `src/simulation/`, `docs/puzzle-spec.md`, `tests/simulation/` |
-| Component 2: game layer (timeline playback, Phaser scene, controls, explanations) | ✅ | `src/game/`, `src/ui/`, `src/simulation/report.ts`, `tests/game/` |
+| Component 2: game layer (timeline playback, scrubbing, ghosts, Phaser scene, controls, explanations) — **Akshay's** | ✅ | `src/game/`, `src/ui/`, `tests/game/`; session-4 additions test-first (`docs/evidence/game-layer-tests-before-implementation.txt`) |
 | Component 3 (optional): puzzle data model and validation; daily selection planned | 🟡 | `src/puzzles/loadPuzzle.ts`; daily selection not built |
-| **Each student owns and can explain a component** | ❌ **risk** | All code so far was written by the agent in Siddharth's sessions. Akshay has no contributions yet. See `OWNERSHIP.md` and NEXT_TASKS T1 |
+| **Each student owns and can explain a component** | 🟡 **risk** | Split decided in session 4: Siddharth = engine, Akshay = game layer. Neither student has reviewed the agent's code yet (NEXT_TASKS T1/T2) |
 
 ## B. Starting point
 
@@ -37,7 +37,7 @@ Status: ✅ done and evidenced · 🟡 partial · ❌ missing
 
 | Item | Status | Evidence |
 |---|---|---|
-| Real bug with symptom, investigation, cause, fix, verification, agent role | 🟡 | **B3** in `BUG_LOG.md`: panel lagging clicks, found by the browser smoke test, with a hypothesis that was partly wrong. Modest but real and reproducible. No simulation bug has occurred |
+| Real bug with symptom, investigation, cause, fix, verification, agent role | ✅ | **B4** (recommended): Space removed the player's edit; found by playing in Chrome, failing check first (`docs/evidence/b4-smoke-before-fix.txt`), hypothesis tested in the live page, fix verified (`b4-smoke-after-fix.txt`). B3 also available |
 
 ## E. A specific limitation
 
