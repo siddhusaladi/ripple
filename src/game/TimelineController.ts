@@ -85,6 +85,11 @@ export class TimelineController {
     return this.state === "ready" || this.state === "finished";
   }
 
+  /** Scrubbing is allowed once a run has started, so it can never reveal an outcome early. */
+  get canSeek(): boolean {
+    return this.state !== "ready";
+  }
+
   // --- Commands -----------------------------------------------------------
 
   /**
@@ -131,6 +136,22 @@ export class TimelineController {
     this.rewind();
   }
 
+  /**
+   * Moves the playhead to the nearest whole tick (clamped to the run) and pauses there; reaching
+   * the last tick finishes the run. A view change only: the result is never recomputed.
+   */
+  seek(tick: number): void {
+    if (!this.canSeek) throw new Error("Play the morning before scrubbing the timeline");
+    this.head = Math.max(0, Math.min(Math.round(tick), this.current.endTick));
+    this.state = this.head >= this.current.endTick ? "finished" : "paused";
+  }
+
+  /** One tick forward (+1) or back (-1). Mid-tick, stepping back first returns to the tick's start. */
+  step(direction: 1 | -1): void {
+    const from = direction > 0 ? Math.floor(this.head) : Math.ceil(this.head);
+    this.seek(from + direction);
+  }
+
   /** Advances the playhead by real elapsed time. Purely visual pacing. */
   update(dtMs: number): void {
     if (this.state !== "playing" || dtMs <= 0) return;
@@ -151,13 +172,32 @@ export class TimelineController {
   }
 
   actorPose(actorId: string): ActorPose {
+    return this.poseIn(this.current, actorId);
+  }
+
+  /**
+   * Where this actor was at the same moment of the original (unedited) morning, for drawing a
+   * faded "ghost". Null when there is nothing to compare: no edit is selected, or the actor is in
+   * the same place and state as in the original. After the original morning ended, its final
+   * state stays visible (e.g. where Maya would have been hit).
+   */
+  ghostPose(actorId: string): ActorPose | null {
+    if (this.selection === null) return null;
+    const now = this.poseIn(this.current, actorId);
+    const then = this.poseIn(this.baseline, actorId);
+    return now.x === then.x && now.y === then.y && now.status === then.status ? null : then;
+  }
+
+  private poseIn(result: SimulationResult, actorId: string): ActorPose {
     const t = this.tick;
-    const from = this.findActor(this.snapshot(t), actorId);
-    const to = this.findActor(this.snapshot(t + 1), actorId);
+    const snaps = result.snapshots;
+    const at = (tick: number): TickSnapshot => snaps[Math.max(0, Math.min(tick, snaps.length - 1))]!;
+    const from = this.findActor(at(t), actorId);
+    const to = this.findActor(at(t + 1), actorId);
     const a = this.nodeTile(from.node);
     const b = this.nodeTile(to.node);
     // Only interpolate while the actor is still active at the start of the segment.
-    const frac = from.status === "active" && t < this.current.endTick ? this.head - t : 0;
+    const frac = from.status === "active" && t < result.endTick ? this.head - t : 0;
     const dx = Math.sign(b.x - a.x);
     const dy = Math.sign(b.y - a.y);
     return {

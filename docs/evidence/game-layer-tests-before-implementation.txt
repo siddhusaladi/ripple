@@ -1,0 +1,35 @@
+$ npm test -- tests/game/timeline.test.ts   (new seek/step/ghost tests written; src/game/TimelineController.ts not yet changed; base commit 4c049dc)
+ RUN  v5.1.2 /Users/akshaykondala/Desktop/Legacy/ripple
+     × cannot scrub before the run has started (the outcome stays hidden) 15ms
+     × seeks to a whole tick, pauses there, and shows that tick's headless state 7ms
+     × clamps to the run, and seeking to the last tick finishes it 3ms
+     × steps one tick at a time and resumes playback from the new position 1ms
+     × never changes the outcome, however the player scrubs 2ms
+     × shows no ghosts without an edit 1ms
+     × shows Maya's original route only where the trash can made her diverge 1ms
+     × shows the cyclist's original route when the crate forces a detour 0ms
+     × keeps the original accident visible after the original morning has ended 2ms
+     × every ghost is the headless original run's state at that tick 1ms
+⎯⎯⎯⎯⎯⎯ Failed Tests 10 ⎯⎯⎯⎯⎯⎯⎯
+ FAIL  tests/game/timeline.test.ts > TimelineController seek and step > cannot scrub before the run has started (the outcome stays hidden)
+ FAIL  tests/game/timeline.test.ts > TimelineController seek and step > seeks to a whole tick, pauses there, and shows that tick's headless state
+TypeError: tl.seek is not a function
+ FAIL  tests/game/timeline.test.ts > TimelineController seek and step > clamps to the run, and seeking to the last tick finishes it
+TypeError: tl.seek is not a function
+ FAIL  tests/game/timeline.test.ts > TimelineController seek and step > steps one tick at a time and resumes playback from the new position
+TypeError: tl.step is not a function
+ FAIL  tests/game/timeline.test.ts > TimelineController seek and step > never changes the outcome, however the player scrubs
+TypeError: tl.seek is not a function
+ FAIL  tests/game/timeline.test.ts > ghost of the original morning > shows no ghosts without an edit
+TypeError: tl.seek is not a function
+ FAIL  tests/game/timeline.test.ts > ghost of the original morning > shows Maya's original route only where the trash can made her diverge
+TypeError: tl.seek is not a function
+ FAIL  tests/game/timeline.test.ts > ghost of the original morning > shows the cyclist's original route when the crate forces a detour
+TypeError: tl.seek is not a function
+ FAIL  tests/game/timeline.test.ts > ghost of the original morning > keeps the original accident visible after the original morning has ended
+TypeError: tl.ghostPose is not a function
+ FAIL  tests/game/timeline.test.ts > ghost of the original morning > every ghost is the headless original run's state at that tick
+TypeError: tl.seek is not a function
+ Test Files  1 failed (1)
+      Tests  10 failed | 14 passed (24)
+exit code: 1

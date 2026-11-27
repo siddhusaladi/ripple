@@ -140,3 +140,130 @@ describe("browser display matches the headless simulation", () => {
     });
   }
 });
+
+// Session 4 (Akshay): scrubbing/stepping the timeline and the "ghost" of the original morning.
+const CRATE: Intervention = { objectId: "delivery_crate", modificationId: "move_to_bike_path" };
+
+function nodeTile(nodeId: string): { x: number; y: number } {
+  const node = PUZZLE_001.nodes.find((n) => n.id === nodeId)!;
+  return { x: node.x, y: node.y };
+}
+
+describe("TimelineController seek and step", () => {
+  it("cannot scrub before the run has started (the outcome stays hidden)", () => {
+    const tl = new TimelineController(PUZZLE_001);
+    expect(tl.canSeek).toBe(false);
+    expect(() => tl.seek(5)).toThrow(/Play/);
+    expect(tl.playhead).toBe(0);
+  });
+
+  it("seeks to a whole tick, pauses there, and shows that tick's headless state", () => {
+    const tl = new TimelineController(PUZZLE_001);
+    tl.select(TRASH);
+    playToEnd(tl);
+    const before = tl.result;
+    tl.seek(8.4); // pointer position between ticks: snaps to the nearest whole tick
+    expect(tl.playhead).toBe(8);
+    expect(tl.phase).toBe("paused");
+    expect(tl.result).toBe(before); // a view change only: nothing is recomputed
+    const headless = runSimulation(PUZZLE_001, TRASH).snapshots[8]!;
+    for (const actor of headless.actors) expect(tl.actorPose(actor.id)).toMatchObject({ ...nodeTile(actor.node), status: actor.status });
+  });
+
+  it("clamps to the run, and seeking to the last tick finishes it", () => {
+    const tl = new TimelineController(PUZZLE_001);
+    tl.play();
+    tl.seek(-3);
+    expect(tl.playhead).toBe(0);
+    expect(tl.phase).toBe("paused");
+    tl.seek(999);
+    expect(tl.playhead).toBe(12);
+    expect(tl.phase).toBe("finished");
+  });
+
+  it("steps one tick at a time and resumes playback from the new position", () => {
+    const tl = new TimelineController(PUZZLE_001);
+    tl.play();
+    tl.update(2600); // playhead 5.2
+    tl.step(-1);
+    expect(tl.playhead).toBe(5); // back to the start of the current tick first
+    tl.step(-1);
+    expect(tl.playhead).toBe(4);
+    tl.step(1);
+    tl.step(1);
+    expect(tl.playhead).toBe(6);
+    tl.play(); // resume, not restart
+    expect(tl.runsStarted).toBe(1);
+    tl.update(500);
+    expect(tl.playhead).toBe(7);
+  });
+
+  it("never changes the outcome, however the player scrubs", () => {
+    for (const i of ALL) {
+      const tl = new TimelineController(PUZZLE_001);
+      tl.select(i);
+      tl.play();
+      for (const t of [3, 0, 11, 7, 1, 99]) tl.seek(t);
+      tl.seek(0);
+      tl.play();
+      for (let n = 0; n < 100_000 && tl.phase === "playing"; n++) tl.update(16);
+      expect(tl.result).toEqual(runSimulation(PUZZLE_001, i));
+    }
+  });
+});
+
+describe("ghost of the original morning", () => {
+  it("shows no ghosts without an edit", () => {
+    const tl = new TimelineController(PUZZLE_001);
+    tl.play();
+    for (let t = 0; t <= 12; t++) {
+      tl.seek(t);
+      for (const a of PUZZLE_001.actors) expect(tl.ghostPose(a.id)).toBeNull();
+    }
+  });
+
+  it("shows Maya's original route only where the trash can made her diverge", () => {
+    const tl = new TimelineController(PUZZLE_001);
+    tl.select(TRASH);
+    tl.play();
+    tl.seek(3);
+    expect(tl.ghostPose("pedestrian")).toBeNull(); // same sidewalk tile as the original morning
+    tl.seek(5);
+    expect(tl.actorPose("pedestrian")).toMatchObject({ x: 8, y: 6 }); // detour through the plaza
+    expect(tl.ghostPose("pedestrian")).toMatchObject({ x: 9, y: 7, status: "active" }); // original sidewalk route
+    expect(tl.ghostPose("car")).toBeNull(); // the car's morning is unchanged
+  });
+
+  it("shows the cyclist's original route when the crate forces a detour", () => {
+    const tl = new TimelineController(PUZZLE_001);
+    tl.select(CRATE);
+    tl.play();
+    tl.seek(5);
+    expect(tl.actorPose("cyclist")).toMatchObject({ x: 19, y: 4 });
+    expect(tl.ghostPose("cyclist")).toMatchObject({ x: 17, y: 2 });
+  });
+
+  it("keeps the original accident visible after the original morning has ended", () => {
+    const tl = new TimelineController(PUZZLE_001);
+    tl.select(LIGHT);
+    playToEnd(tl); // 24 ticks; the original morning ended at 12
+    expect(tl.ghostPose("pedestrian")).toMatchObject({ x: 14, y: 9, status: "dead" });
+  });
+
+  it("every ghost is the headless original run's state at that tick", () => {
+    const original = runSimulation(PUZZLE_001, null);
+    for (const i of ALL.slice(1)) {
+      const tl = new TimelineController(PUZZLE_001);
+      tl.select(i);
+      tl.play();
+      for (let t = 0; t <= tl.result.endTick; t++) {
+        tl.seek(t);
+        const snap = original.snapshots[Math.min(t, original.endTick)]!;
+        for (const actor of snap.actors) {
+          const ghost = tl.ghostPose(actor.id);
+          if (ghost) expect(ghost).toMatchObject({ ...nodeTile(actor.node), status: actor.status });
+        }
+      }
+    }
+  });
+});
