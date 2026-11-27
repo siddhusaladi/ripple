@@ -20,10 +20,15 @@ export class Controls {
   private lastKey = "";
   private recordedRun = -1;
 
+  /**
+   * @param banner optional element over the scene that announces the outcome when a run finishes,
+   *               so the player sees it without looking away from (or scrolling past) the map.
+   */
   constructor(
     root: HTMLElement,
     private readonly tl: TimelineController,
     private readonly hooks: ControlsHooks,
+    private readonly banner: HTMLElement | null = null,
   ) {
     const puzzle = tl.puzzle;
     root.innerHTML = `
@@ -36,11 +41,14 @@ export class Controls {
         <button data-el="play" class="primary"></button>
         <button data-el="rewind" title="Back to the start of the morning (R)">⏪ Rewind</button>
         <button data-el="reset" title="Undo your change and rewind">↺ Reset</button>
-        <button data-el="speed" title="Playback speed">1×</button>
       </div>
       <div class="timeline" aria-label="Timeline">
-        <div class="track"><div class="fill" data-el="fill"></div><div data-el="markers"></div></div>
-        <div class="tick" data-el="tick"></div>
+        <div class="track" data-el="track"><div class="fill" data-el="fill"></div><div data-el="markers"></div></div>
+        <div class="meta">
+          <span class="tick" data-el="tick"></span>
+          <span class="hint" data-el="hint"></span>
+          <button data-el="speed" class="speed" title="Playback speed">1×</button>
+        </div>
       </div>
       <section class="result" data-el="result" hidden>
         <h2 data-el="resultTitle"></h2>
@@ -75,6 +83,21 @@ export class Controls {
       tl.ticksPerSecond = tl.ticksPerSecond === 2 ? 5 : 2;
       this.el.speed!.textContent = tl.ticksPerSecond === 2 ? "1×" : "2.5×";
     });
+    // Timeline scrubbing: press or drag on the track to jump to that tick (once a run has started).
+    const track = this.el.track!;
+    const seekTo = (clientX: number): void => {
+      const box = track.getBoundingClientRect();
+      this.command(() => tl.seek(((clientX - box.left) / Math.max(box.width, 1)) * tl.result.endTick));
+    };
+    track.addEventListener("pointerdown", (e) => {
+      if (!tl.canSeek) return;
+      track.setPointerCapture(e.pointerId);
+      seekTo(e.clientX);
+    });
+    track.addEventListener("pointermove", (e) => {
+      if (track.hasPointerCapture(e.pointerId)) seekTo(e.clientX);
+    });
+
     window.addEventListener("keydown", (e) => {
       if (e.key === " ") {
         // Space always means play/pause, even when a panel button has focus. preventDefault stops
@@ -84,6 +107,9 @@ export class Controls {
         if (!e.repeat) this.command(() => this.playPause());
       } else if (e.key === "r" || e.key === "R") {
         this.command(() => tl.rewind());
+      } else if ((e.key === "ArrowLeft" || e.key === "ArrowRight") && tl.canSeek) {
+        e.preventDefault();
+        this.command(() => tl.step(e.key === "ArrowRight" ? 1 : -1));
       }
     });
     this.render();
@@ -137,6 +163,9 @@ export class Controls {
     (this.el.rewind as HTMLButtonElement).disabled = tl.phase === "ready";
     (this.el.reset as HTMLButtonElement).disabled = tl.phase === "ready" && tl.selected === null;
     this.el.tick!.textContent = `t = ${tl.tick} s${finished ? " (end)" : ""}`;
+    this.el.track!.classList.toggle("seekable", tl.canSeek);
+    this.el.track!.title = tl.canSeek ? "Drag to scrub through the morning; ←/→ step one second" : "";
+    this.el.hint!.textContent = tl.canSeek ? "drag or ←/→ to step" : "";
 
     for (const [id, button] of this.objectButtons) {
       button.classList.toggle("selected", tl.selected?.objectId === id);
@@ -154,6 +183,11 @@ export class Controls {
       this.el.resultTitle!.textContent = result.success ? `${hero} made it!` : `${hero} didn't make it.`;
       this.el.explanation!.replaceChildren(...explainRun(tl.puzzle, result, tl.baseline).map((line) => li(line)));
     }
+    if (this.banner) {
+      this.banner.hidden = !finished;
+      this.banner.className = `banner ${result.success ? "success" : "failure"}`;
+      this.banner.textContent = finished ? `${result.success ? "✔" : "✘"} ${this.el.resultTitle!.textContent}` : "";
+    }
 
     this.el.attemptsBox!.hidden = this.attempts.length === 0;
     this.el.attemptList!.replaceChildren(...this.attempts.map((a) => li(`${a.success ? "✔" : "✘"} ${a.label}`)));
@@ -170,8 +204,11 @@ export class Controls {
         if (tl.selected === null) return "Rewound to 7:00. Pick one object to change, then press Replay.";
         return `Change ready: ${change}. Press Replay to see what happens.`;
       case "playing":
+        return tl.selected === null
+          ? "Watching the original morning…"
+          : `Replaying with your change: ${change}. Faded figures show the original morning.`;
       case "paused":
-        return tl.selected === null ? "Watching the original morning…" : `Replaying with your change: ${change}…`;
+        return `Paused at t = ${tl.tick} s. Press Space to resume, or Rewind to change something.`;
       case "finished":
         if (tl.result.success) return "You broke the chain. Try the other objects to see what else would have worked.";
         return tl.selected === null

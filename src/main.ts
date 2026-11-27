@@ -1,7 +1,7 @@
 // Browser entry: wires the headless simulation (via TimelineController) to Phaser and the DOM.
 import Phaser from "phaser";
 import { GameScene } from "./game/GameScene";
-import { TILE } from "./game/sprites";
+import { TILE, labelAnchors } from "./game/sprites";
 import { TimelineController } from "./game/TimelineController";
 import { PUZZLE_001 } from "./puzzles";
 import { Controls } from "./ui/controls";
@@ -14,10 +14,31 @@ const timeline = new TimelineController(puzzle);
 document.querySelector<HTMLElement>("#stage")!.style.aspectRatio = `${puzzle.map[0]!.length} / ${puzzle.map.length}`;
 document.querySelector<HTMLElement>("#title")!.textContent = `Puzzle ${puzzle.id.replace("puzzle-", "")}: ${puzzle.title}`;
 
+// DOM overlay on the map: name tags (HOME, CAFE) and the outcome banner. Crisp text at any size (D6).
+const stage = document.querySelector<HTMLElement>("#stage")!;
+const overlay = document.createElement("div");
+overlay.className = "overlay";
+const [cols, rows] = [puzzle.map[0]!.length, puzzle.map.length];
+for (const anchor of labelAnchors(puzzle.map)) {
+  const tag = document.createElement("span");
+  tag.className = "map-label";
+  tag.textContent = anchor.text;
+  tag.style.left = `${(anchor.x / cols) * 100}%`;
+  tag.style.top = `${((anchor.y + 0.5) / rows) * 100}%`;
+  overlay.append(tag);
+}
+const banner = document.createElement("div");
+banner.hidden = true;
+overlay.append(banner);
+stage.append(overlay);
+
 let scene: GameScene | null = null;
-const controls = new Controls(document.querySelector<HTMLElement>("#panel")!, timeline, {
-  onObjectHover: (id) => scene?.setHovered(id),
-});
+const controls = new Controls(
+  document.querySelector<HTMLElement>("#panel")!,
+  timeline,
+  { onObjectHover: (id) => scene?.setHovered(id) },
+  banner,
+);
 
 scene = new GameScene(timeline, {
   onObjectClicked: (id) => controls.selectFromScene(id),

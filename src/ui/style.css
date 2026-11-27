@@ -21,9 +21,9 @@ header h1 { margin: 0; font-size: 28px; letter-spacing: 6px; color: var(--accent
 header p { margin: 0; color: var(--muted); }
 main { display: grid; grid-template-columns: minmax(0, 3fr) minmax(300px, 1fr); gap: 16px; padding: 8px 20px; align-items: start; }
 @media (max-width: 900px) { main { grid-template-columns: 1fr; } }
-#stage { width: 100%; background: #0e1218; border-radius: 6px; overflow: hidden; }
+#stage { position: relative; container-type: inline-size; width: 100%; background: #0e1218; border-radius: 6px; overflow: hidden; }
 #stage canvas { display: block; image-rendering: pixelated; }
-#panel { background: var(--panel); border-radius: 6px; padding: 14px; display: flex; flex-direction: column; gap: 12px; }
+#panel { background: var(--panel); border-radius: 6px; padding: 12px; display: flex; flex-direction: column; gap: 10px; }
 h2 { margin: 0 0 6px; font-size: 14px; text-transform: uppercase; letter-spacing: 1px; color: var(--muted); }
 .story { margin: 0; min-height: 3.6em; }
 button {
@@ -34,14 +34,18 @@ button:hover:not(:disabled) { border-color: var(--accent); }
 button:disabled { opacity: 0.45; cursor: default; }
 button.primary { background: #3a5f2f; border-color: #4f8a3c; font-weight: bold; }
 .buttons { display: flex; gap: 6px; flex-wrap: wrap; }
-.object { display: grid; width: 100%; text-align: left; margin-bottom: 6px; gap: 1px; }
+.object { display: grid; width: 100%; text-align: left; margin-bottom: 5px; gap: 0; padding: 5px 9px; line-height: 1.3; }
 .object span { color: var(--accent); }
-.object small { color: var(--muted); }
+.object small { color: var(--muted); font-size: 12px; }
 .object.hover { border-color: #fff; }
 .object.selected { border-color: var(--good); background: #24402a; }
-.timeline .track { position: relative; height: 10px; background: #12161d; border-radius: 5px; }
+.timeline .track { position: relative; height: 12px; background: #12161d; border-radius: 6px; touch-action: none; }
+.timeline .track.seekable { cursor: ew-resize; }
 .timeline .fill { position: absolute; inset: 0 auto 0 0; background: var(--accent); border-radius: 5px; opacity: 0.6; }
-.timeline .tick { color: var(--muted); font-size: 13px; margin-top: 4px; }
+.timeline .meta { display: flex; align-items: center; gap: 8px; margin-top: 5px; }
+.timeline .tick { color: var(--muted); font-size: 13px; }
+.timeline .hint { flex: 1; text-align: right; color: var(--muted); font-size: 12px; opacity: 0.8; }
+.timeline .speed { padding: 1px 8px; font-size: 13px; }
 .marker { position: absolute; top: -3px; width: 4px; height: 16px; margin-left: -2px; border-radius: 2px; }
 .marker.crash { background: var(--bad); }
 .marker.wait { background: var(--wait); }
@@ -54,3 +58,18 @@ button.primary { background: #3a5f2f; border-color: #4f8a3c; font-weight: bold; 
 .attempts li, .log li { color: var(--muted); font-size: 13px; }
 .log summary { cursor: pointer; color: var(--muted); }
 footer { padding: 4px 20px 16px; color: var(--muted); font-size: 12px; }
+
+/* Overlay on the map (session 4): name tags and the outcome banner. Sized relative to the stage. */
+.overlay { position: absolute; inset: 0; z-index: 1; pointer-events: none; }
+.map-label {
+  position: absolute; transform: translate(-50%, -50%); white-space: nowrap;
+  font-size: max(9px, 1.45cqw); font-weight: bold; letter-spacing: 0.14em;
+  color: #fff7d6; background: rgba(16, 20, 28, 0.72); padding: 0.1em 0.5em; border-radius: 3px;
+}
+.banner {
+  position: absolute; top: 2.5%; left: 2%; white-space: nowrap;
+  font-size: max(13px, 2.3cqw); font-weight: bold; padding: 0.25em 0.8em; border-radius: 6px;
+  background: rgba(14, 18, 24, 0.88); border: 2px solid currentColor;
+}
+.banner.success { color: var(--good); }
+.banner.failure { color: var(--bad); }

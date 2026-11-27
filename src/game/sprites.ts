@@ -50,3 +50,33 @@ export const WALKABLE_TILES: Readonly<Record<"foot" | "car" | "bike", string>> =
   car: "=z",
   bike: "b",
 };
+
+/** On-map name tags, keyed by the map character whose tiles they name. Rendering only. */
+export const MAP_LABELS: Readonly<Record<string, string>> = {
+  H: "HOME",
+  C: "CAFE",
+};
+
+export interface LabelAnchor {
+  readonly text: string;
+  /** Horizontal center of the labelled tiles, in tile units. */
+  readonly x: number;
+  /** Row to put the tag on: the labelled block's row farthest from its door ("d"). */
+  readonly y: number;
+}
+
+/** Where to draw each name tag: centered over its block of tiles, on the row away from the door. */
+export function labelAnchors(map: readonly string[], labels: Readonly<Record<string, string>> = MAP_LABELS): LabelAnchor[] {
+  const anchors: LabelAnchor[] = [];
+  for (const [ch, text] of Object.entries(labels)) {
+    const tiles = map.flatMap((row, y) => [...row].flatMap((c, x) => (c === ch ? [{ x, y }] : [])));
+    if (tiles.length === 0) continue;
+    const xs = tiles.map((t) => t.x);
+    const ys = tiles.map((t) => t.y);
+    const [minX, maxX, minY, maxY] = [Math.min(...xs), Math.max(...xs), Math.min(...ys), Math.max(...ys)];
+    const doorRow = map.findIndex((row, y) => y >= minY && y <= maxY && row.slice(minX, maxX + 1).includes("d"));
+    const y = doorRow === -1 || doorRow - minY >= maxY - doorRow ? minY : maxY;
+    anchors.push({ text, x: (minX + maxX + 1) / 2, y });
+  }
+  return anchors;
+}
