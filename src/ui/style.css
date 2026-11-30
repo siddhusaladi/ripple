@@ -48,6 +48,7 @@ main {
   padding: 0 20px 12px; align-items: start;
 }
 #play-area { display: flex; flex-direction: column; gap: 8px; min-width: 0; }
+#panel, .objects, .object-group { min-width: 0; }
 #stage, #transport {
   /* As wide as the column allows, but never taller than the screen leaves room for. */
   /* svh (not dvh): a phone's sliding address bar must not resize the map. */
@@ -246,7 +247,9 @@ a.day .day-title { color: var(--text); }
 /* ---- Portrait phones and tablets: one column; map + playback bar pinned to the top --------- */
 @media (max-width: 900px) and (orientation: portrait) {
   header { padding: 8px 10px; padding-top: max(8px, env(safe-area-inset-top)); }
-  main { grid-template-columns: 1fr; gap: 10px; padding: 0 8px 12px; }
+  /* minmax(0, ...): content (e.g. a long one-line option note) must never widen the column and,
+     with it, the map; that fed a resize loop on phones (BUG_LOG B9). */
+  main { grid-template-columns: minmax(0, 1fr); gap: 10px; padding: 0 8px 12px; }
   #play-area {
     position: sticky; top: 0; z-index: 5; background: var(--bg);
     padding: 4px 0 8px; margin: 0 -8px; padding-left: 8px; padding-right: 8px;

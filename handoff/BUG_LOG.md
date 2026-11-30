@@ -203,3 +203,28 @@ debugging story. If a better one comes up, record it in full.
 - **Verification:** sweep: 163 runs, 0 mismatches, **0 browser problems**. An
   instrumented page shows no AudioContext before input, none after Escape, one
   created by the first click, state `running` during playback, no warnings.
+
+## B9 Map and Play button jittered on phones after tapping an option (layout loop) — fixed
+
+- **Found:** session 7, by the playback check at 390×844: Playwright could not
+  click Play ("element is not stable"). Introduced by the B7 fix (one-line
+  notes), about an hour earlier; the phone screenshots before B7 were steady.
+- **Measured:** sampled every animation frame after tapping a chip. The map
+  area alternated between 374 and 486 px wide (wider than the 390 px screen)
+  and 203/263 px tall every ~16 ms, in step with the panel's height; Play
+  jumped 61 px. The canvas style changed only once, so the loop was CSS
+  layout, not Phaser.
+- **Cause:** on portrait screens the page is one grid column of `1fr`, whose
+  minimum is the content's min-content width. The panel (no overflow clip on
+  phones) contributes the width of its widest unbreakable line, and the B7
+  note is `white-space: nowrap`. A long note widened the column, and the map
+  with it; that changed the panel's height and the layout flipped back and
+  forth.
+- **Fix:** `grid-template-columns: minmax(0, 1fr)` on portrait screens and
+  `min-width: 0` on the panel and option groups, so content can never widen
+  the column; the note truncates as intended.
+- **Verification:** new `scripts/layout_check.py` (5 sizes × 5 days, 30 frames
+  after each tap): before the fix it could not even click (element not
+  stable); after: stable at every size, on every day, no sideways scroll.
+  Playback check at 390×844: 50 runs, 1754 samples, 0 problems. Sweep 163/163,
+  hover check 0, smoke PASSED, `npm test` 145/145.

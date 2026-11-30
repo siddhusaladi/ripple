@@ -43,6 +43,16 @@ uv run --with playwright python scripts/browser_smoke.py http://localhost:5173/
 It plays all four scenarios in headless Chrome and fails if any outcome
 differs from the headless simulation or the console shows errors.
 
+More browser checks (same requirements; each exits non-zero on a problem):
+
+```bash
+uv run --with playwright python scripts/hover_check.py      # nothing moves or flickers on hover
+uv run --with playwright python scripts/layout_check.py     # layout steady at 5 sizes; no sideways scroll
+node --import tsx scripts/expected-runs.ts > /tmp/expected.json
+uv run --with playwright python scripts/campaign_sweep.py /tmp/expected.json    # 163 runs = headless
+uv run --with playwright python scripts/playback_check.py /tmp/expected.json    # bubbles stay on the map
+```
+
 ## How to play
 
 1. Open the dev server URL. The week menu lists the days; Monday is open.
