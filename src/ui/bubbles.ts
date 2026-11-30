@@ -33,14 +33,21 @@ export class Bubbles {
         this.live.delete(id);
         continue;
       }
-      // Near the map's edges a bubble would be clipped: flip it below the actor at the top row,
-      // and shift it inward at the left and right edges.
-      const below = at.y < 1.5;
+      // Measured placement: centered above the actor, but clamped so the whole bubble stays inside
+      // the map (the tail keeps pointing at the actor); flipped below near the top edge.
+      const W = this.layer.clientWidth;
+      const H = this.layer.clientHeight;
+      const tile = W / this.cols;
+      const w = bubble.el.offsetWidth;
+      const h = bubble.el.offsetHeight;
+      const anchorX = (at.x + 0.5) * tile;
+      const gap = 4;
+      const left = Math.min(Math.max(anchorX - w / 2, 2), Math.max(2, W - w - 2));
+      const below = at.y * (H / this.rows) - h - gap < 2;
       bubble.el.classList.toggle("below", below);
-      bubble.el.classList.toggle("edge-left", at.x < 2);
-      bubble.el.classList.toggle("edge-right", at.x > this.cols - 3);
-      bubble.el.style.left = `${((at.x + 0.5) / this.cols) * 100}%`;
-      bubble.el.style.top = `${((below ? at.y + 1 : at.y) / this.rows) * 100}%`;
+      bubble.el.style.left = `${left}px`;
+      bubble.el.style.top = `${below ? (at.y + 1) * (H / this.rows) + gap : at.y * (H / this.rows) - h - gap}px`;
+      bubble.el.style.setProperty("--tail", `${Math.min(Math.max(anchorX - left, 8), w - 8)}px`);
     }
   }
 

@@ -175,8 +175,9 @@ header h1 { margin: 0; font-size: 26px; letter-spacing: 6px; color: var(--accent
 .banner.success { color: var(--good); }
 .banner.failure { color: var(--bad); }
 .bubble {
-  --bx: -50%; --by: calc(-100% - 0.3em); --tail: 50%;
-  position: absolute; transform: translate(var(--bx), var(--by)); white-space: nowrap;
+  /* Position (left/top in px) and the tail offset are set by src/ui/bubbles.ts, clamped inside the map. */
+  --tail: 50%;
+  position: absolute; white-space: nowrap;
   font-size: max(10px, 1.3cqw); line-height: 1.2; color: #16181d; background: #fffdf4;
   padding: 0.3em 0.6em; border-radius: 0.7em; box-shadow: 0 2px 0 rgba(0, 0, 0, 0.35);
   animation: pop 0.18s ease-out;
@@ -185,12 +186,8 @@ header h1 { margin: 0; font-size: 26px; letter-spacing: 6px; color: var(--accent
   content: ""; position: absolute; left: var(--tail); bottom: -0.45em; margin-left: -0.35em;
   border: 0.35em solid transparent; border-top-color: #fffdf4; border-bottom: 0;
 }
-.bubble.below { --by: 0.35em; }
 .bubble.below::after { bottom: auto; top: -0.45em; border-top: 0; border-bottom: 0.35em solid #fffdf4; }
-/* At the edges the bubble's edge lines up with the actor's center, so it can never leave the map. */
-.bubble.edge-left { --bx: -0.9em; --tail: 0.9em; }
-.bubble.edge-right { --bx: calc(-100% + 0.9em); --tail: calc(100% - 0.9em); }
-@keyframes pop { from { transform: translate(var(--bx), var(--by)) scale(0.6); opacity: 0; } }
+@keyframes pop { from { transform: scale(0.6); opacity: 0; } }
 .meet {
   position: absolute; transform: translate(12%, -115%); pointer-events: none; white-space: nowrap;
   font-size: max(9px, 1.15cqw); line-height: 1.25; background: rgba(12, 15, 21, 0.86);
