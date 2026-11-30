@@ -1,8 +1,24 @@
 // DOM controls and messages around the Phaser canvas. Reads the TimelineController and
 // calls its commands; all outcome text comes from simulation events via explainRun.
+import { starText } from "../game/campaign";
 import type { TimelineController } from "../game/TimelineController";
 import { explainRun } from "../simulation/report";
-import type { Intervention, SimEvent } from "../simulation/types";
+import type { Intervention, SimEvent, SimulationResult } from "../simulation/types";
+
+/** Campaign information for the panel: goals, hints, scoring, and where to go next. */
+export interface LevelView {
+  /** Goal sentences, in star order. */
+  readonly goals: readonly string[];
+  readonly hints: readonly string[];
+  score(result: SimulationResult): { readonly met: readonly boolean[]; readonly stars: number };
+  /** Best stars so far on this level. */
+  best(): number;
+  /** A run finished with this many stars (the page saves progress). */
+  onScored(stars: number): void;
+  /** Shown after a three-star run. */
+  readonly perfect: string;
+  readonly next: { readonly label: string; readonly href: string } | null;
+}
 
 export type ControlCommand = "select" | "deselect" | "rewind" | "reset" | "seek";
 
@@ -15,6 +31,7 @@ export interface ControlsHooks {
 interface Attempt {
   readonly label: string;
   readonly success: boolean;
+  readonly stars: number | null;
 }
 
 export class Controls {
@@ -24,6 +41,8 @@ export class Controls {
   private readonly attempts: Attempt[] = [];
   private lastKey = "";
   private recordedRun = -1;
+  private hintsShown = 0;
+  private lastScore: { met: readonly boolean[]; stars: number } | null = null;
 
   /**
    * @param banner optional element over the scene that announces the outcome when a run finishes,
@@ -34,10 +53,20 @@ export class Controls {
     private readonly tl: TimelineController,
     private readonly hooks: ControlsHooks,
     private readonly banner: HTMLElement | null = null,
+    private readonly level: LevelView | null = null,
   ) {
     const puzzle = tl.puzzle;
     root.innerHTML = `
       <p class="story" data-el="story"></p>
+      <section class="goals" data-el="goalsBox" hidden>
+        <div class="goals-head">
+          <h2>Goals</h2>
+          <span class="best" data-el="best"></span>
+          <button data-el="hintButton" class="hint-button" title="Reveal a hint">💡 Hint</button>
+        </div>
+        <ul data-el="goals"></ul>
+        <ul class="hint-text" data-el="hintText" hidden></ul>
+      </section>
       <section class="objects">
         <h2 data-el="objectsTitle"></h2>
         <div data-el="objectList"></div>
@@ -57,7 +86,9 @@ export class Controls {
       </div>
       <section class="result" data-el="result" hidden>
         <h2 data-el="resultTitle"></h2>
+        <div class="result-stars" data-el="resultStars"></div>
         <ul data-el="explanation"></ul>
+        <a class="next-button" data-el="next" hidden></a>
       </section>
       <section class="attempts" data-el="attemptsBox" hidden>
         <h2>Your attempts</h2>
@@ -67,18 +98,41 @@ export class Controls {
         <summary>Simulation event log</summary>
         <ol data-el="log"></ol>
       </details>`;
-    root.querySelectorAll<HTMLElement>("[data-el]").forEach((node) => (this.el[node.dataset.el!] = node));
+    root.querySelectorAll<HTMLElement>("[data-el]").forEach((node) => {
+      const key = node.dataset.el!;
+      if (key in this.el) throw new Error(`Duplicate data-el "${key}" in the control panel`);
+      this.el[key] = node;
+    });
 
     for (const obj of puzzle.objects) {
+      const heading = document.createElement("h3");
+      heading.className = "object-name";
+      heading.textContent = obj.label;
+      this.el.objectList!.append(heading);
       for (const mod of obj.modifications) {
         const button = document.createElement("button");
         button.className = "object";
-        button.innerHTML = `<strong>${obj.label}</strong><span>${mod.label}</span><small>${mod.description}</small>`;
+        button.dataset.object = obj.id;
+        button.dataset.modification = mod.id;
+        button.innerHTML = `<span>${mod.label}</span><small>${mod.description}</small>`;
         button.addEventListener("click", () => this.command(() => this.toggle({ objectId: obj.id, modificationId: mod.id })));
         button.addEventListener("mouseenter", () => this.hooks.onObjectHover(obj.id));
         button.addEventListener("mouseleave", () => this.hooks.onObjectHover(null));
         this.el.objectList!.append(button);
         this.objectButtons.set(`${obj.id}/${mod.id}`, button);
+      }
+    }
+
+    if (this.level) {
+      this.el.goalsBox!.hidden = false;
+      this.el.hintButton!.addEventListener("click", () => {
+        this.hintsShown = Math.min(this.hintsShown + 1, this.level!.hints.length);
+        this.renderHints();
+      });
+      this.renderHints();
+      if (this.level.next) {
+        (this.el.next as HTMLAnchorElement).href = this.level.next.href;
+        this.el.next!.textContent = this.level.next.label;
       }
     }
 
@@ -192,8 +246,12 @@ export class Controls {
     const finished = tl.phase === "finished";
     if (finished && this.recordedRun !== tl.runsStarted) {
       this.recordedRun = tl.runsStarted;
-      this.attempts.push({ label: this.describeSelection(), success: result.success });
+      this.lastScore = this.level ? this.level.score(result) : null;
+      this.attempts.push({ label: this.describeSelection(), success: result.success, stars: this.lastScore?.stars ?? null });
+      if (this.level && this.lastScore) this.level.onScored(this.lastScore.stars);
     }
+    if (!finished) this.lastScore = null;
+    this.renderGoals();
 
     this.el.story!.textContent = this.storyText();
     this.el.play!.textContent =
@@ -224,14 +282,19 @@ export class Controls {
       this.el.resultTitle!.textContent = result.success ? `${hero} made it!` : `${hero} didn't make it.`;
       this.el.explanation!.replaceChildren(...explainRun(tl.puzzle, result, tl.baseline).map((line) => li(line)));
     }
+    const stars = this.lastScore ? ` ${starText(this.lastScore.stars)}` : "";
+    this.el.resultStars!.textContent = finished && this.lastScore ? starText(this.lastScore.stars) : "";
+    this.el.next!.hidden = !(finished && this.level?.next && (this.lastScore?.stars ?? 0) >= 1);
     if (this.banner) {
       this.banner.hidden = !finished;
       this.banner.className = `banner ${result.success ? "success" : "failure"}`;
-      this.banner.textContent = finished ? `${result.success ? "✔" : "✘"} ${this.el.resultTitle!.textContent}` : "";
+      this.banner.textContent = finished ? `${result.success ? "✔" : "✘"} ${this.el.resultTitle!.textContent}${stars}` : "";
     }
 
     this.el.attemptsBox!.hidden = this.attempts.length === 0;
-    this.el.attemptList!.replaceChildren(...this.attempts.map((a) => li(`${a.success ? "✔" : "✘"} ${a.label}`)));
+    this.el.attemptList!.replaceChildren(
+      ...this.attempts.map((a) => li(`${a.stars === null ? (a.success ? "✔" : "✘") : starText(a.stars)} ${a.label}`)),
+    );
 
     this.el.log!.replaceChildren(...tl.visibleEvents().map((e) => li(friendlyEvent(tl, e))));
   }
@@ -241,7 +304,9 @@ export class Controls {
     const change = this.describeSelection();
     switch (tl.phase) {
       case "ready":
-        if (tl.runsStarted === 0 && tl.selected === null) return `${tl.puzzle.intro} Press Play to watch the morning unfold.`;
+        if (tl.runsStarted === 0 && tl.selected === null) {
+          return this.level ? "Press Play to watch the morning unfold." : `${tl.puzzle.intro} Press Play to watch the morning unfold.`;
+        }
         if (tl.selected === null) return "Rewound to 7:00. Pick what to change (buttons, or click things on the map), then press Replay.";
         return `Change ready: ${change}. Press Replay to see what happens.`;
       case "playing":
@@ -251,11 +316,40 @@ export class Controls {
       case "paused":
         return `Paused at t = ${tl.tick} s. Press Space to resume, or Rewind to change something.`;
       case "finished":
+        if (this.level && this.lastScore && tl.result.success) {
+          const hero = tl.puzzle.actors.find((a) => a.id === tl.puzzle.protagonist)?.label ?? "They";
+          const missing = this.level.goals[this.lastScore.stars];
+          if (this.lastScore.stars >= this.level.goals.length) return `★★★ ${this.level.perfect}`;
+          if (this.lastScore.stars === 1) return `${hero} made it... but someone else paid for it. Rewind: can you save everyone?`;
+          return `${hero} made it! For the last star: ${missing?.toLowerCase() ?? "find a cleaner way"}.`;
+        }
         if (tl.result.success) return "You broke the chain. Try the other objects to see what else would have worked.";
         return tl.selected === null
           ? "That was the accident. Rewind and change one thing in the neighborhood."
           : "Something changed, but not enough. Rewind and try a different object.";
     }
+  }
+
+  private renderGoals(): void {
+    if (!this.level) return;
+    const score = this.lastScore;
+    this.el.best!.textContent = `best ${starText(this.level.best())}`;
+    this.el.goals!.replaceChildren(
+      ...this.level.goals.map((text, i) => {
+        const item = li(text);
+        if (score) item.className = score.met[i] ? "met" : "missed";
+        return item;
+      }),
+    );
+  }
+
+  private renderHints(): void {
+    if (!this.level) return;
+    const { hints } = this.level;
+    this.el.hintButton!.textContent = this.hintsShown >= hints.length ? "💡 All hints shown" : `💡 Hint (${this.hintsShown}/${hints.length})`;
+    (this.el.hintButton as HTMLButtonElement).disabled = this.hintsShown >= hints.length;
+    this.el.hintText!.hidden = this.hintsShown === 0;
+    this.el.hintText!.replaceChildren(...hints.slice(0, this.hintsShown).map((h) => li(h)));
   }
 
   private describeSelection(): string {

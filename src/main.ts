@@ -1,30 +1,42 @@
 // Browser entry: wires the headless simulation (via TimelineController) to Phaser and the DOM.
 import Phaser from "phaser";
 import { barksFor } from "./game/barks";
+import { GOAL_TEXT, LEVELS, heroName, scoreRun, starText, unlockedCount, type Level } from "./game/campaign";
+import { loadBest, loadLastLevel, saveBest, saveLastLevel } from "./game/progress";
 import { GameScene } from "./game/GameScene";
 import { Sfx } from "./game/sfx";
 import { TILE, labelAnchors } from "./game/sprites";
 import { TimelineController } from "./game/TimelineController";
-import { PUZZLE_001 } from "./puzzles";
 import type { SimEvent } from "./simulation/types";
 import { Bubbles } from "./ui/bubbles";
 import { Controls } from "./ui/controls";
 import "./ui/style.css";
 
-const puzzle = PUZZLE_001;
-const timeline = new TimelineController(puzzle);
+// Which day to play: ?level=N, else the last level played, else Monday.
+const params = new URLSearchParams(window.location.search);
+const requested = Number(params.get("level"));
+const levelNumber = Number.isInteger(requested) && requested >= 1 && requested <= LEVELS.length
+  ? requested
+  : Math.min(loadLastLevel() ?? 1, LEVELS.length);
+const level: Level = LEVELS[levelNumber - 1]!;
+saveLastLevel(levelNumber);
+
+const puzzle = level.puzzle;
+const timeline = new TimelineController(puzzle, level.maxEdits);
 const sfx = new Sfx();
+let best = loadBest();
 
 // Size the stage to the map so the canvas fills it without letterboxing.
 document.querySelector<HTMLElement>("#stage")!.style.aspectRatio = `${puzzle.map[0]!.length} / ${puzzle.map.length}`;
-document.querySelector<HTMLElement>("#title")!.textContent = `Puzzle ${puzzle.id.replace("puzzle-", "")}: ${puzzle.title}`;
+document.querySelector<HTMLElement>("#title")!.textContent = `${level.day} · ${puzzle.title}`;
+document.title = `RIPPLE · ${level.day}: ${puzzle.title}`;
 
 // DOM overlay on the map: name tags, outcome banner, clock, speech bubbles. Crisp text at any size (D6).
 const stage = document.querySelector<HTMLElement>("#stage")!;
 const overlay = document.createElement("div");
 overlay.className = "overlay";
 const [cols, rows] = [puzzle.map[0]!.length, puzzle.map.length];
-for (const anchor of labelAnchors(puzzle.map)) {
+for (const anchor of labelAnchors(puzzle.map, level.labels)) {
   const tag = document.createElement("span");
   tag.className = "map-label";
   tag.textContent = anchor.text;
@@ -39,6 +51,25 @@ clock.className = "clock";
 overlay.append(banner, clock);
 stage.append(overlay);
 const bubbles = new Bubbles(overlay, cols, rows);
+
+// Level intro card: the day's story, shown until the first run starts.
+const intro = document.createElement("div");
+intro.className = "intro-card";
+intro.innerHTML = `
+  <div class="intro-day">${level.day.toUpperCase()}</div>
+  <h2>${puzzle.title}</h2>
+  <p>${puzzle.intro}</p>
+  <p class="intro-rule">${level.maxEdits === 1 ? "You may change one thing." : `You may change up to ${level.maxEdits} things.`}
+  Watch what happens first.</p>
+  <button class="primary">▶ Watch the morning</button>`;
+intro.querySelector("button")!.addEventListener("click", () => {
+  intro.hidden = true;
+  if (timeline.phase === "ready") {
+    timeline.play();
+    controls.render();
+  }
+});
+overlay.append(intro);
 
 /** The morning starts at 7:00:00; one tick is one second. */
 function clockText(tick: number): string {
@@ -74,6 +105,20 @@ const controls = new Controls(
     },
   },
   banner,
+  {
+    goals: level.goals.map((g) => GOAL_TEXT[g](heroName(puzzle))),
+    hints: level.hints,
+    score: (result) => scoreRun(level, result),
+    best: () => best[puzzle.id] ?? 0,
+    onScored: (stars) => {
+      const before = best[puzzle.id] ?? 0;
+      best = saveBest(puzzle.id, stars);
+      if (stars > before) window.setTimeout(() => sfx.starFanfare(stars), 900);
+      renderMenu();
+    },
+    perfect: level.perfect,
+    next: levelNumber < LEVELS.length ? { label: `Next: ${LEVELS[levelNumber]!.day} →`, href: `?level=${levelNumber + 1}` } : null,
+  },
 );
 
 scene = new GameScene(timeline, {
@@ -84,6 +129,7 @@ scene = new GameScene(timeline, {
     controls.highlight(id);
   },
   onFrame: () => {
+    if (timeline.runsStarted > 0) intro.hidden = true;
     controls.render();
     bubbles.update(performance.now(), (id) => {
       const pose = timeline.actorPose(id);
@@ -93,11 +139,51 @@ scene = new GameScene(timeline, {
   },
   onEvents: (events, starting) => {
     const now = performance.now();
-    for (const bark of barksFor(puzzle, events, starting)) bubbles.say(bark.actorId, bark.text, now);
+    for (const bark of barksFor(puzzle, events, starting, level.barks)) bubbles.say(bark.actorId, bark.text, now);
     playSounds(events);
   },
   onTick: () => sfx.tick(),
+}, level.appearance);
+
+// The week menu: title screen and level select.
+const menu = document.querySelector<HTMLElement>("#menu")!;
+function renderMenu(): void {
+  const open = unlockedCount(best);
+  const total = LEVELS.reduce((sum, l) => sum + (best[l.puzzle.id] ?? 0), 0);
+  document.querySelector<HTMLElement>("#total")!.textContent = `★ ${total}/${LEVELS.length * 3}`;
+  const days = LEVELS.map((l, i) => {
+    const stars = best[l.puzzle.id] ?? 0;
+    const current = i + 1 === levelNumber ? " current" : "";
+    if (i >= open) return `<li class="day locked"><span class="day-name">${l.day}</span><span class="day-title">🔒 Save someone on ${LEVELS[i - 1]!.day} first</span></li>`;
+    return `<li><a class="day${current}" href="?level=${i + 1}"><span class="day-name">${l.day}</span><span class="day-title">${l.puzzle.title}</span><span class="day-stars">${starText(stars)}</span></a></li>`;
+  });
+  menu.innerHTML = `
+    <div class="menu-card" role="dialog" aria-label="The week">
+      <h2>One week in Ripple Town</h2>
+      <p>Every morning, someone in Ripple Town is about to have a very bad day. You can't stop time,
+      but you can nudge the world before it starts: retime a light, move a trash can, drop a crate.
+      Then watch the ripples.</p>
+      <ol class="days">${days.join("")}<li class="day soon"><span class="day-name">Friday</span><span class="day-title">Coming soon…</span></li></ol>
+      <button class="primary" data-close>Play ${level.day} →</button>
+    </div>`;
+  menu.querySelector<HTMLButtonElement>("[data-close]")!.addEventListener("click", () => toggleMenu(false));
+}
+function toggleMenu(show: boolean): void {
+  menu.hidden = !show;
+}
+document.querySelector<HTMLButtonElement>("#week")!.addEventListener("click", (e) => {
+  toggleMenu(menu.hidden);
+  (e.currentTarget as HTMLButtonElement).blur();
 });
+menu.addEventListener("click", (e) => {
+  if (e.target === menu) toggleMenu(false);
+});
+window.addEventListener("keydown", (e) => {
+  if (e.key === "Escape") toggleMenu(false);
+});
+renderMenu();
+// Open on the title screen unless a day was asked for in the URL.
+toggleMenu(!params.has("level"));
 
 // Sound toggle (also M). Sounds start only after a click or key press, as browsers require.
 const mute = document.querySelector<HTMLButtonElement>("#mute")!;

@@ -1,7 +1,7 @@
 {
   "id": "puzzle-003",
   "title": "Fender Bender",
-  "intro": "Wednesday. Rosa walks to the bakery the moment it opens. A taxi is racing across town, and a van is crawling from corner to corner. Change one thing.",
+  "intro": "Wednesday. Rosa walks to the bakery the moment it opens. A taxi is racing across town, and a van is crawling from corner to corner.",
   "maxTicks": 40,
   "map": [
     "#########.v....t....HHHH",

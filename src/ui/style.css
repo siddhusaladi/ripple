@@ -34,7 +34,9 @@ button:hover:not(:disabled) { border-color: var(--accent); }
 button:disabled { opacity: 0.45; cursor: default; }
 button.primary { background: #3a5f2f; border-color: #4f8a3c; font-weight: bold; }
 .buttons { display: flex; gap: 6px; flex-wrap: wrap; }
-.object { display: grid; width: 100%; text-align: left; margin-bottom: 5px; gap: 0; padding: 5px 9px; line-height: 1.3; }
+.object { display: grid; width: 100%; text-align: left; margin-bottom: 4px; gap: 0; padding: 4px 9px; line-height: 1.25; }
+.object-name { margin: 6px 0 3px; font-size: 13px; color: var(--text); letter-spacing: 0.5px; }
+.object-name:first-child { margin-top: 0; }
 .object span { color: var(--accent); }
 .object small { color: var(--muted); font-size: 12px; }
 .object.hover { border-color: #fff; }
@@ -78,7 +80,7 @@ footer { padding: 4px 20px 16px; color: var(--muted); font-size: 12px; }
 header .spacer { flex: 1; }
 .header-button { font-size: 13px; padding: 4px 10px; }
 .clock {
-  position: absolute; top: 2.5%; right: 2%; white-space: nowrap;
+  position: absolute; bottom: 2.5%; right: 2%; white-space: nowrap;
   font-size: max(11px, 1.6cqw); font-weight: bold; letter-spacing: 0.06em;
   color: #fff7d6; background: rgba(14, 18, 24, 0.8); padding: 0.15em 0.6em; border-radius: 4px;
 }
@@ -93,3 +95,61 @@ header .spacer { flex: 1; }
   border: 0.35em solid transparent; border-top-color: #fffdf4; border-bottom: 0;
 }
 @keyframes bubble-pop { from { transform: translate(-50%, calc(-100% - 0.3em)) scale(0.6); opacity: 0; } }
+
+/* Session 5: campaign UI (goals, hints, stars, week menu). */
+.total { color: var(--accent); font-weight: bold; letter-spacing: 0.05em; }
+.goals { background: #1a202b; border-radius: 4px; padding: 7px 10px; }
+.goals-head { display: flex; align-items: baseline; gap: 8px; }
+.goals-head h2 { margin: 0; }
+.goals-head .best { color: var(--accent); font-size: 13px; flex: 1; }
+.hint-button { font-size: 12px; padding: 2px 8px; }
+.goals ul { margin: 4px 0 0; padding-left: 0; list-style: none; font-size: 13px; }
+.goals li::before { content: "☆ "; color: var(--muted); }
+.goals li.met::before { content: "★ "; color: var(--accent); }
+.goals li.missed { color: var(--muted); }
+.goals li.missed::before { content: "✘ "; color: var(--bad); }
+.hint-text { margin: 6px 0 0; padding-left: 18px; color: var(--wait); font-size: 13px; }
+.result-stars { font-size: 22px; letter-spacing: 4px; color: var(--accent); margin: -2px 0 4px; }
+.next-button {
+  display: inline-block; margin-top: 8px; padding: 6px 12px; border-radius: 4px; font-weight: bold;
+  color: var(--text); background: #3a5f2f; border: 1px solid #4f8a3c; text-decoration: none;
+}
+.next-button:hover { border-color: var(--accent); }
+.menu {
+  position: fixed; inset: 0; z-index: 10; display: grid; place-items: center; padding: 16px;
+  background: rgba(8, 10, 14, 0.78); backdrop-filter: blur(2px);
+}
+.menu[hidden] { display: none; }
+.menu-card {
+  width: min(560px, 100%); max-height: 100%; overflow: auto; background: var(--panel);
+  border: 1px solid #3d4759; border-radius: 8px; padding: 20px 22px;
+}
+.menu-card h2 { color: var(--accent); font-size: 20px; letter-spacing: 2px; text-transform: none; margin-bottom: 8px; }
+.menu-card p { margin: 0 0 14px; color: var(--text); }
+.days { list-style: none; margin: 0 0 16px; padding: 0; display: grid; gap: 6px; }
+.day {
+  display: grid; grid-template-columns: 7.5em 1fr auto; align-items: center; gap: 10px;
+  padding: 9px 12px; border-radius: 5px; background: #2a3242; color: var(--text); text-decoration: none;
+  border: 1px solid #3d4759;
+}
+a.day:hover { border-color: var(--accent); }
+.day.current { border-color: var(--good); }
+.day-name { font-weight: bold; }
+.day-title { color: var(--muted); }
+a.day .day-title { color: var(--text); }
+.day-stars { color: var(--accent); letter-spacing: 2px; }
+.day.locked, .day.soon { opacity: 0.55; }
+
+/* Level intro card over the map. */
+.intro-card {
+  position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); width: min(78%, 34em);
+  pointer-events: auto; text-align: center; font-size: max(12px, 1.5cqw);
+  background: rgba(22, 27, 36, 0.94); border: 2px solid var(--accent); border-radius: 8px; padding: 1em 1.4em 1.1em;
+  box-shadow: 0 6px 24px rgba(0, 0, 0, 0.5); animation: bubble-pop 0.25s ease-out;
+}
+.intro-card[hidden] { display: none; }
+.intro-card .intro-day { color: var(--accent); letter-spacing: 0.3em; font-weight: bold; font-size: 0.85em; }
+.intro-card h2 { color: var(--text); font-size: 1.6em; letter-spacing: 0.04em; text-transform: none; margin: 0.15em 0 0.4em; }
+.intro-card p { margin: 0 0 0.6em; }
+.intro-card .intro-rule { color: var(--muted); font-size: 0.9em; }
+.intro-card button { font-size: 1em; margin-top: 0.3em; }

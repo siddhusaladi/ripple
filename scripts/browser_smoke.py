@@ -16,6 +16,8 @@ from pathlib import Path
 from playwright.sync_api import sync_playwright
 
 URL = sys.argv[1] if len(sys.argv) > 1 else "http://localhost:5173/"
+if "?" not in URL:
+    URL += "?level=1"  # the bare URL opens the week menu; this script plays Monday (Puzzle 001)
 SHOTS = Path(sys.argv[2]) if len(sys.argv) > 2 else None
 
 # Expected (title, end tick) for each run, from docs/puzzle-spec.md.
@@ -73,26 +75,26 @@ with sync_playwright() as p:
     canvas = page.locator("#stage canvas").bounding_box()
     scale = canvas["width"] / (24 * 16)
     page.mouse.click(canvas["x"] + (10 * 16 + 8) * scale, canvas["y"] + (6 * 16 + 8) * scale)
-    selected = page.locator(".object.selected").all_inner_texts()
-    if not selected or not selected[0].startswith("Trash can"):
+    selected = page.locator(".object.selected").evaluate_all("els => els.map(e => e.dataset.object)")
+    if selected != ["trash_can"]:
         failures.append(f"canvas click did not select the trash can: {selected}")
     play_and_check(page, "trash can")
     shot(page, "3-trash-can-success.png")
 
-    page.locator(".object", has_text="Traffic light").click()
+    page.locator(".object[data-object=traffic_light]").click()
     play_and_check(page, "traffic light")
-    page.locator(".object", has_text="Delivery crate").click()
+    page.locator(".object[data-object=delivery_crate]").click()
     play_and_check(page, "delivery crate")
     shot(page, "4-delivery-crate-failure.png")
 
     # Keyboard (B4): after choosing an object with its button, Space must replay with that edit,
     # not "click" the still-focused button again (which removed the edit).
-    page.locator(".object", has_text="Trash can").click()
+    page.locator(".object[data-object=trash_can]").click()
     page.keyboard.press("Space")
     page.wait_for_timeout(300)
-    selected = page.locator(".object.selected").all_inner_texts()
+    selected = page.locator(".object.selected").evaluate_all("els => els.map(e => e.dataset.object)")
     play_label = text(page, "[data-el=play]")
-    if not selected or not selected[0].startswith("Trash can") or "Pause" not in play_label:
+    if selected != ["trash_can"] or "Pause" not in play_label:
         failures.append(f"Space after choosing the trash can did not replay it: selected={selected}, play button={play_label!r}")
     # Same after clicking the speed button: Space pauses playback and leaves the speed alone.
     speed_before = text(page, "[data-el=speed]")

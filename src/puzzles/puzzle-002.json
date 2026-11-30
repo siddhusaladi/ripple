@@ -1,7 +1,7 @@
 {
   "id": "puzzle-002",
   "title": "The Second Car",
-  "intro": "Tuesday. Leo walks to school and never looks both ways. A taxi and a delivery van are both on Main Street this morning. Change one thing.",
+  "intro": "Tuesday. Leo walks to school and never looks both ways. A taxi and a delivery van are both on Main Street this morning.",
   "maxTicks": 40,
   "map": [
     "############.t.......t..",

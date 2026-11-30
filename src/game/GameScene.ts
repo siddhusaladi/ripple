@@ -2,10 +2,11 @@
 // Positions, statuses, signal colors, and object placement all come from the controller,
 // which in turn reads precomputed simulation snapshots.
 import Phaser from "phaser";
-import type { ActorKind, SimEvent } from "../simulation/types";
+import type { SimEvent } from "../simulation/types";
 import type { ActorPose, TimelineController } from "./TimelineController";
 import {
   ACTOR_FRAMES,
+  APPEARANCE_FRAMES,
   BIKE_SYMBOL_FRAME,
   BIKE_SYMBOL_TILES,
   GROUND_FRAMES,
@@ -55,9 +56,11 @@ export class GameScene extends Phaser.Scene {
   private sparks: Phaser.GameObjects.Particles.ParticleEmitter | null = null;
   private confetti: Phaser.GameObjects.Particles.ParticleEmitter | null = null;
 
+  /** @param appearance sprite name per actor id (APPEARANCE_FRAMES); others use their kind's default. */
   constructor(
     private readonly timeline: TimelineController,
     private readonly hooks: SceneHooks,
+    private readonly appearance: Readonly<Record<string, string>> = {},
   ) {
     super("game");
   }
@@ -107,8 +110,9 @@ export class GameScene extends Phaser.Scene {
     }
 
     for (const actor of puzzle.actors) {
-      this.actorSprites.set(actor.id, this.makeActor(actor.kind, false));
-      this.ghostSprites.set(actor.id, this.makeActor(actor.kind, true));
+      const frames = APPEARANCE_FRAMES[this.appearance[actor.id] ?? ""] ?? ACTOR_FRAMES[actor.kind];
+      this.actorSprites.set(actor.id, this.makeActor(frames, false));
+      this.ghostSprites.set(actor.id, this.makeActor(frames, true));
     }
 
     // Particle bursts (visual only): a 2x2 white pixel texture, tinted per emitter.
@@ -199,12 +203,12 @@ export class GameScene extends Phaser.Scene {
     for (const [id, sprite] of this.actorSprites) {
       const pose = tl.actorPose(id);
       sprite.setVisible(pose.status !== "arrived");
-      this.place(sprite, pose, false);
+      this.place(sprite, pose, false, tl.heading(id));
     }
     for (const [id, sprite] of this.ghostSprites) {
       const pose = tl.ghostPose(id);
       sprite.setVisible(pose !== null && pose.status !== "arrived");
-      if (pose) this.place(sprite, pose, true);
+      if (pose) this.place(sprite, pose, true, tl.ghostHeading(id));
     }
 
     const crash = tl.visibleEvents().find((e) => e.type === "collision");
@@ -219,14 +223,13 @@ export class GameScene extends Phaser.Scene {
    * One actor's sprite. A ghost is a translucent cyan silhouette drawn under the real actors.
    * Depths: ghost vehicle 7, ghost character 8, vehicle 9, character 10.
    */
-  private makeActor(kind: ActorKind, ghost: boolean): Phaser.GameObjects.Container {
-    const frames = ACTOR_FRAMES[kind];
+  private makeActor(frames: readonly number[], ghost: boolean): Phaser.GameObjects.Container {
     const container = this.add.container(0, 0).setDepth(ghost ? 8 : 10);
     if (frames.length === 2) {
-      // 1x2 vehicle sprite: stack the halves vertically, then rotate so the front faces east.
+      // 1x2 vehicle sprite (front view, front at the bottom): rotated per frame to its heading.
       container.add(this.add.image(0, -TILE / 2, SHEET_KEY, frames[0]));
       container.add(this.add.image(0, TILE / 2, SHEET_KEY, frames[1]));
-      container.setAngle(-90).setDepth(ghost ? 7 : 9);
+      container.setDepth(ghost ? 7 : 9);
     } else {
       container.add(this.add.image(0, -2, SHEET_KEY, frames[0]));
     }
@@ -237,19 +240,21 @@ export class GameScene extends Phaser.Scene {
     return container;
   }
 
-  private place(sprite: Phaser.GameObjects.Container, pose: ActorPose, ghost: boolean): void {
+  private place(sprite: Phaser.GameObjects.Container, pose: ActorPose, ghost: boolean, heading: { dx: number; dy: number }): void {
     const vehicle = sprite.list.length === 2;
-    // A vehicle is two tiles long and faces east (D7). Draw it so it covers its node's tile and the
-    // tile behind it: centered on the node, its front half would stick into the next tile, so a car
-    // waiting at the stop line looked as if it were already on the crosswalk.
-    sprite.setPosition(center(pose.x) - (vehicle ? TILE / 2 : 0), center(pose.y));
     if (vehicle) {
+      // A vehicle is two tiles long and faces its heading (D7). Draw it so it covers its node's tile
+      // and the tile behind it: centered on the node, its front half would stick into the next tile,
+      // so a car waiting at the stop line looked as if it were already on the crosswalk.
+      sprite.setAngle(heading.dx > 0 ? -90 : heading.dx < 0 ? 90 : heading.dy < 0 ? 180 : 0);
+      sprite.setPosition(center(pose.x) - (heading.dx * TILE) / 2, center(pose.y) - (heading.dy * TILE) / 2);
       if (!ghost) for (const part of sprite.list as Phaser.GameObjects.Image[]) part.setTint(pose.status === "crashed" ? 0xb0b0b0 : 0xffffff);
       return;
     }
     // Characters: face the direction of travel; fall over when killed.
+    sprite.setPosition(center(pose.x), center(pose.y));
     const body = sprite.list[0] as Phaser.GameObjects.Image;
-    if (pose.dx !== 0) body.setFlipX(pose.dx < 0);
+    if (heading.dx !== 0) body.setFlipX(heading.dx < 0);
     sprite.setAngle(pose.status === "dead" ? 90 : 0);
     if (ghost) body.setTintFill(pose.status === "dead" ? GHOST_DEAD_COLOR : GHOST_COLOR);
     else body.setTint(pose.status === "dead" ? 0xff8080 : 0xffffff);
@@ -261,7 +266,7 @@ export class GameScene extends Phaser.Scene {
         this.add.image(center(x), center(y), SHEET_KEY, GROUND_FRAMES[ch] ?? 0).setDepth(0);
         const overlay = OVERLAY_FRAMES[ch];
         if (overlay !== undefined) this.add.image(center(x), center(y), SHEET_KEY, overlay).setDepth(1);
-        if (BIKE_SYMBOL_TILES.includes(`${x},${y}`)) this.add.image(center(x), center(y), SHEET_KEY, BIKE_SYMBOL_FRAME).setDepth(1);
+        if (ch === "b" && BIKE_SYMBOL_TILES.includes(`${x},${y}`)) this.add.image(center(x), center(y), SHEET_KEY, BIKE_SYMBOL_FRAME).setDepth(1);
       });
     });
   }

@@ -29,9 +29,9 @@ export const OVERLAY_FRAMES: Readonly<Record<string, number>> = {
   t: 292, // small tree
 };
 
-/** Bike symbol painted on a few bike-path tiles (tile keys "x,y"). */
+/** Bike symbol painted on these tiles (keys "x,y") when the map has bike path ("b") there. */
 export const BIKE_SYMBOL_FRAME = 469;
-export const BIKE_SYMBOL_TILES: readonly string[] = ["19,2", "18,4"];
+export const BIKE_SYMBOL_TILES: readonly string[] = ["19,2", "18,4", "20,3", "17,5"];
 
 export const ACTOR_FRAMES: Readonly<Record<ActorKind, readonly number[]>> = {
   pedestrian: [104], // orange-haired character

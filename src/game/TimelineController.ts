@@ -276,7 +276,16 @@ export class TimelineController {
    * else its most recent movement, else the first step of its planned route, else east.
    */
   heading(actorId: string): { dx: number; dy: number } {
-    const snaps = this.current.snapshots;
+    return this.headingIn(this.current, actorId);
+  }
+
+  /** Facing of the actor's ghost (the original morning). */
+  ghostHeading(actorId: string): { dx: number; dy: number } {
+    return this.headingIn(this.baseline, actorId);
+  }
+
+  private headingIn(result: SimulationResult, actorId: string): { dx: number; dy: number } {
+    const snaps = result.snapshots;
     const tileAt = (i: number): Tile => this.nodeTile(this.findActor(snaps[Math.max(0, Math.min(i, snaps.length - 1))]!, actorId).node);
     const step = (i: number): { dx: number; dy: number } | null => {
       const a = tileAt(i);
@@ -291,7 +300,7 @@ export class TimelineController {
       const s = step(i);
       if (s) return s;
     }
-    const plan = this.current.events.find((e) => e.type === "route_planned" && e.actorId === actorId);
+    const plan = result.events.find((e) => e.type === "route_planned" && e.actorId === actorId);
     if (plan?.type === "route_planned" && plan.nodes.length > 1) {
       const a = this.nodeTile(plan.nodes[0]!);
       const b = this.nodeTile(plan.nodes[1]!);

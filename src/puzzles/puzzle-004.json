@@ -1,7 +1,7 @@
 {
   "id": "puzzle-004",
   "title": "Rush Hour",
-  "intro": "Thursday, rush hour. Maya is late again, and a cyclist is out on the park loop. You can change two things this morning.",
+  "intro": "Thursday, rush hour. Maya is late again, and a cyclist is out on the park loop.",
   "maxTicks": 40,
   "map": [
     "############........t...",

@@ -54,8 +54,9 @@ export class Sfx {
   lose(): void {
     [392, 330, 262, 196].forEach((f, i) => this.tone(f, 0.25 + i * 0.17, i === 3 ? 0.5 : 0.2, "triangle", 0.12));
   }
-  star(index: number): void {
-    this.tone(880 * 2 ** (index / 4), 0, 0.15, "square", 0.06);
+  /** A rising chime per star earned (a new best). */
+  starFanfare(stars: number): void {
+    for (let i = 0; i < stars; i++) this.tone(880 * 2 ** (i / 4), i * 0.18, 0.18, "square", 0.06);
   }
 
   private audio(): { ctx: AudioContext; out: GainNode } | null {
