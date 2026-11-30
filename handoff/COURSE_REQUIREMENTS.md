@@ -13,8 +13,8 @@ Status: ✅ done and evidenced · 🟡 partial · ❌ missing
 |---|---|---|
 | Component 1: deterministic simulation engine (routing, signals, obstacles, collisions, tick order) | ✅ | `src/simulation/`, `docs/puzzle-spec.md`, `tests/simulation/` |
 | Component 2: game layer (timeline playback, scrubbing, ghosts, Phaser scene, controls, explanations) — **Akshay's** | ✅ | `src/game/`, `src/ui/`, `tests/game/`; session-4 additions test-first (`docs/evidence/game-layer-tests-before-implementation.txt`) |
-| Component 3: puzzle data + campaign (4 days, star goals, progress) | 🟡 | `src/puzzles/`, `src/game/campaign.ts`, `docs/campaign-spec.md`, `tests/simulation/campaign-levels.test.ts`; agent-built in session 5, **not yet reviewed by a student** |
-| **Each student owns and can explain a component** | 🟡 **risk** | Split decided in session 4: Siddharth = engine, Akshay = game layer. Neither student has reviewed the agent's code yet (NEXT_TASKS T1/T2) |
+| Component 3: puzzle data + campaign (5 days, star goals, progress) | ✅ | `src/puzzles/`, `src/game/campaign.ts`, `docs/campaign-spec.md`, `tests/simulation/campaign-levels.test.ts`; agent-built in sessions 5–6; reviewed by both students (2026-11-30) |
+| **Each student owns and can explain a component** | ✅ | Siddharth = engine, Akshay = game layer; both students reviewed all agent code (2026-11-30, `OWNERSHIP.md`). Must be shown on slide 2 |
 
 ## B. Starting point
 
@@ -32,7 +32,7 @@ Status: ✅ done and evidenced · 🟡 partial · ❌ missing
 |---|---|---|
 | Decision 1 | 🟡 students choose | Candidates with full records: **D4** (event-chain tests + mutation checks, measured), **D5** (headless simulation + snapshot playback, measured), **D1** (fixed ticks + BFS). All in `DECISIONS.md` |
 | Decision 2 | 🟡 students choose | As above. The students must confirm the decisions are theirs and can defend them |
-| More candidates (sessions 4–6) | 🟡 | D8 (scrubbing/ghosts read results, never re-simulate), D9 (several changes per run; hand-derived test failed first; needs Siddharth's confirmation), **D10 (plan view shows intent, never outcomes; agreement test across every light option)** |
+| More candidates (sessions 4–6) | 🟡 | D8 (scrubbing/ghosts read results, never re-simulate), D9 (several changes per run; hand-derived test failed first; approved by Siddharth), **D10 (plan view shows intent, never outcomes; agreement test across every light option)** |
 
 ## D. One genuine debugging story
 

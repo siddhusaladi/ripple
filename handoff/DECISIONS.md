@@ -183,9 +183,9 @@ they own and can defend. Candidates are marked ★.
 - **Evidence:** `tests/simulation/multi-edit.test.ts` was written from a hand
   derivation (in the file header) and failed before the engine change
   (3 of 4); it passes now, including order independence.
-- **Approval:** made under Akshay's free-rein instruction (2026-11-29). This
-  changes PROJECT_SPEC "At most one modification per replay", so **Siddharth
-  must confirm** (the engine is his component).
+- **Approval:** made under Akshay's free-rein instruction (2026-11-29).
+  **Approved by Siddharth (engine owner) on 2026-11-30, session 8**, after
+  both students reviewed the code. PROJECT_SPEC updated to match.
 
 ## D10 Plan view shows intent, never outcomes — made (session 6)
 
@@ -211,7 +211,8 @@ they own and can defend. Candidates are marked ★.
   (all lights in all five puzzles), so the plan view cannot contradict the
   engine. Friday: 105 combinations, 12 perfect, none of the 22 single changes
   above one star (`tests/game/campaign.test.ts`).
-- **Approval:** agent-made under Akshay's request; Akshay to review.
+- **Approval:** agent-made under Akshay's request. Kept by both students
+  after review (reported by Siddharth, 2026-11-30, session 8).
 
 ## D11 Playback under the map; fit the screen; pin the map on phones — made (session 7)
 
@@ -229,3 +230,5 @@ they own and can defend. Candidates are marked ★.
   SESSION_LOG session 7) and `docs/evidence/screenshots/5-*.png`, `6-*.png`.
   Layout only: tests unchanged at 145/145; smoke test passes.
 - **Code:** `index.html`, `src/ui/style.css`, `src/ui/controls.ts`, `src/main.ts` (`ba82214`).
+- **Approval:** kept by both students after review (reported by Siddharth,
+  2026-11-30, session 8).

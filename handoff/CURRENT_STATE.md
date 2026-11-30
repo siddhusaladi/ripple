@@ -1,7 +1,8 @@
 # Current State
 
-_Updated at the end of session 7 (2026-11-30, Akshay), after a bug-hunting pass
-(B7–B12). Everything is pushed to `origin/main`. Deadline: **Tuesday,
+_Updated in session 8 (2026-11-30, Siddharth): records brought up to date
+after both students' review. Code unchanged since session 7 (`7e1d646`).
+Everything before session 8 is pushed to `origin/main`. Deadline: **Tuesday,
 December 1, 2026, 3:00 PM**._
 
 ## Works (verified)
@@ -33,17 +34,18 @@ December 1, 2026, 3:00 PM**._
   `playback_check.py` (bubbles/banner inside the map, no canvas resize: 0 at
   desktop and phone), `fuzz_ui.py` (seeded random actions with invariants:
   seeds 1–12 at six sizes, about 5,000 actions, 0 problems).
+- Session 8 re-checks (this Mac): `npm test` 146/146, `npm run build` OK,
+  `browser_smoke.py` PASSED, `campaign_sweep.py` run (see SESSION_LOG).
 - Agent checks in Chrome: all five days played; no console errors. Viewports
   checked with Playwright: 1440×900, 1280×720, 820×1180, 390×844, 844×390
   (no page errors; no sideways scroll on the phone).
 
 ## Incomplete
 
-- **No student has reviewed sessions 4–7.** Akshay owns the game layer and
-  must play it and be able to explain it (NEXT_TASKS T1).
-  `MANUAL_PLAYTEST.md` is unfilled.
-- **D9 changes the engine and PROJECT_SPEC (Siddharth's component); Siddharth
-  has not confirmed it.**
+- **Review done (reported by Siddharth, session 8):** both students played the
+  game and reviewed all agent-written code, and chose to keep it. D9 approved
+  by Siddharth. `MANUAL_PLAYTEST.md` rows are still blank; fill in the ones
+  you actually checked so the playtest is on record.
 - Slides, both UT EIDs, and the contact email are not done.
 - Mobile not yet checked: the end-of-run screen on a phone, real touch devices
   (only emulated viewports), tapping small map targets.
@@ -62,7 +64,7 @@ in landscape) were found by these checks or by play and are fixed.
   (`dataless`), so `tsc`, `vite`, `vitest` and `git` can freeze for minutes.
   Agent sessions 5–7 worked from a clone outside iCloud and pushed from it.
   **Before the demo: free disk space, or clone to a non-synced folder.**
-- Scope grew a lot in the last three days. Everything is tested and pushed in
-  small commits, but it only counts as the students' work once they review it.
+- Scope grew a lot in the last three days. Both students have reviewed it;
+  each must be able to explain their own component at the presentation.
 - Consistency tests ≠ correctness tests (D4). The campaign rests on the hand
   derivations in `docs/campaign-spec.md`.

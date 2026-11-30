@@ -9,24 +9,18 @@ only be done by the students.
   and work there. Then `npm ci && npm test && npm run build` should take seconds.
   Run the demo from that copy.
 
-## T1 Akshay: play it, review it, own it (game layer)
+## T1 Both: finish the review record (review itself done, session 8)
 
-- Play all five days and fill in `handoff/MANUAL_PLAYTEST.md` yourself
-  (rows 1–30), on a laptop and on a phone (same Wi-Fi: `npm run dev -- --host`).
-- Read and be able to explain: `src/game/TimelineController.ts` (seek, step,
-  ghostPose, timeScale, heading, selections), `src/game/plan.ts` (why it only
-  shows intent), `src/game/campaign.ts` (cumulative stars, unlocking, par),
-  `src/ui/controls.ts`, `src/game/GameScene.ts`, BUG_LOG B4–B12.
-- Before the demo, re-run the browser checks listed in the README (smoke,
-  hover, layout, sweep, playback, fuzz); all passed at `e24cfde`.
-- Accept or change the agent's design choices (B4 Space handling, D8–D11,
-  star rules) and record that in `DECISIONS.md`. Update `OWNERSHIP.md` yourself.
-
-## T2 Siddharth: confirm D9 and the campaign puzzles
-
-- D9 lets a replay change several objects (one change per object). It edits
-  PROJECT_SPEC and `src/simulation/Simulation.ts`. Confirm or ask for changes.
-- Spot-check `docs/campaign-spec.md` derivations against the rules.
+- Both students played the game and reviewed all agent code (reported by
+  Siddharth, 2026-11-30); D9 approved by Siddharth. Recorded in
+  `DECISIONS.md`, `OWNERSHIP.md`, `PROJECT_SPEC.md`.
+- Still open: fill in the `handoff/MANUAL_PLAYTEST.md` rows you actually
+  checked (tester, date, notes). An agent must not fill them in.
+- Each student rehearses explaining their component: Siddharth the engine
+  (`src/simulation/`, D1, D4, D9), Akshay the game layer
+  (`TimelineController.ts`, `plan.ts`, `campaign.ts`, D8, D10, D11, B4–B12).
+- Before the demo, re-run the browser checks in the README; smoke and
+  campaign sweep passed in session 8 (163 runs, 0 mismatches).
 
 ## T3 Both: the ~6-slide PDF (see COURSE_REQUIREMENTS §Final presentation)
 

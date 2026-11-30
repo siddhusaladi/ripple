@@ -202,3 +202,25 @@ seeds 1–12 at six sizes 0 problems.
 
 **Not covered:** real touch devices (only emulated), Safari/Firefox (Chrome
 only).
+
+## Session 8 (2026-11-30, Siddharth) — review records after session 7
+
+**Starting point:** pulled to `7e1d646` (Akshay's session 7: bug fixes B7–B12,
+responsive layout D11, extra browser checks). Clean tree.
+
+**Review of session 7:** the only `src/simulation/` change is explanation
+wording (`report.ts`, "The cyclist and the taxi collided"), covered by a new
+test. No nondeterminism in `src/simulation/` or `src/puzzles/` (grep for
+`Math.random`/`Date.now`/`performance.now`: none). `fuzz_ui.py` uses a seeded
+RNG and only drives the browser.
+
+**Checks:** `npm test` 146/146; `npm run build` OK; `browser_smoke.py` PASSED;
+`campaign_sweep.py` → "163 runs: 0 mismatches, 0 browser problems".
+
+**Records:** Siddharth reported that both students played the game and
+reviewed all agent code and want to keep it, and approved D9. Updated
+`DECISIONS.md` (D9, D10, D11 approvals), `PROJECT_SPEC.md`, `OWNERSHIP.md`,
+`COURSE_REQUIREMENTS.md` §A/§C, `CURRENT_STATE.md`, `NEXT_TASKS.md` T1/T2.
+`MANUAL_PLAYTEST.md` rows left for the students to fill in.
+
+**No code changes.**
