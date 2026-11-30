@@ -68,10 +68,17 @@ export class Controls {
     private readonly hooks: ControlsHooks,
     private readonly banner: HTMLElement | null = null,
     private readonly level: LevelView | null = null,
+    /** Where the playback bar goes (under the map); inside the panel if null. */
+    transport: HTMLElement | null = null,
   ) {
     const puzzle = tl.puzzle;
-    root.innerHTML = `
+    const panelHtml = `
       <p class="story" data-el="story"></p>
+      <section class="result" data-el="result" hidden>
+        <div class="result-head"><h2 data-el="resultTitle"></h2><span class="result-stars" data-el="resultStars"></span></div>
+        <ul data-el="explanation"></ul>
+        <a class="next-button" data-el="next" hidden></a>
+      </section>
       <section class="goals" data-el="goalsBox" hidden>
         <div class="goals-head">
           <h2>Goals</h2>
@@ -86,25 +93,6 @@ export class Controls {
         <h2 data-el="objectsTitle"></h2>
         <div data-el="objectList"></div>
       </section>
-      <div class="buttons">
-        <button data-el="play" class="primary"></button>
-        <button data-el="rewind" title="Back to the start of the morning (R)">⏪ Rewind</button>
-        <button data-el="reset" title="Undo your change and rewind">↺ Reset</button>
-      </div>
-      <div class="timeline" aria-label="Timeline">
-        <div class="track" data-el="track"><div class="fill" data-el="fill"></div><div data-el="markers"></div></div>
-        <div class="meta">
-          <span class="tick" data-el="tick"></span>
-          <span class="hint" data-el="hint"></span>
-          <button data-el="speed" class="speed" title="Playback speed">1×</button>
-        </div>
-      </div>
-      <section class="result" data-el="result" hidden>
-        <h2 data-el="resultTitle"></h2>
-        <div class="result-stars" data-el="resultStars"></div>
-        <ul data-el="explanation"></ul>
-        <a class="next-button" data-el="next" hidden></a>
-      </section>
       <section class="attempts" data-el="attemptsBox" hidden>
         <h2>Your attempts</h2>
         <ol data-el="attemptList"></ol>
@@ -113,11 +101,35 @@ export class Controls {
         <summary>Simulation event log</summary>
         <ol data-el="log"></ol>
       </details>`;
-    root.querySelectorAll<HTMLElement>("[data-el]").forEach((node) => {
-      const key = node.dataset.el!;
-      if (key in this.el) throw new Error(`Duplicate data-el "${key}" in the control panel`);
-      this.el[key] = node;
-    });
+    const transportHtml = `
+      <div class="buttons">
+        <button data-el="play" class="primary"></button>
+        <button data-el="rewind" title="Back to the start of the morning (R)">⏪<span class="label"> Rewind</span></button>
+        <button data-el="reset" title="Undo your changes and rewind">↺<span class="label"> Reset</span></button>
+      </div>
+      <div class="timeline" aria-label="Timeline">
+        <div class="track" data-el="track"><div class="fill" data-el="fill"></div><div data-el="markers"></div></div>
+        <div class="meta">
+          <span class="tick" data-el="tick"></span>
+          <span class="hint" data-el="hint"></span>
+          <button data-el="speed" class="speed" title="Playback speed">1×</button>
+        </div>
+      </div>`;
+    root.innerHTML = panelHtml;
+    const roots = [root];
+    if (transport) {
+      transport.innerHTML = transportHtml;
+      roots.push(transport);
+    } else {
+      root.insertAdjacentHTML("beforeend", transportHtml);
+    }
+    for (const r of roots) {
+      r.querySelectorAll<HTMLElement>("[data-el]").forEach((node) => {
+        const key = node.dataset.el!;
+        if (key in this.el) throw new Error(`Duplicate data-el "${key}" in the control panel`);
+        this.el[key] = node;
+      });
+    }
 
     for (const obj of puzzle.objects) {
       const group = document.createElement("div");
@@ -126,7 +138,7 @@ export class Controls {
       heading.className = "object-name";
       heading.textContent = obj.label;
       const chips = document.createElement("div");
-      chips.className = "chips";
+      chips.className = obj.kind === "traffic_light" && obj.modifications.length >= 5 ? "chips dial" : "chips";
       const note = document.createElement("p");
       note.className = "option-note";
       group.append(heading, chips, note);
@@ -385,7 +397,8 @@ export class Controls {
       const previewing = this.preview?.objectId === obj.id ? this.preview : null;
       const chosen = previewing ?? tl.selectionFor(obj.id);
       const mod = obj.modifications.find((m) => m.id === chosen?.modificationId);
-      group.note.textContent = mod ? `${previewing && !tl.selectionFor(obj.id) ? "Try: " : ""}${mod.description}` : "Unchanged.";
+      group.note.textContent = mod ? `${previewing && !tl.selectionFor(obj.id) ? "Try: " : ""}${mod.description}` : "";
+      group.note.hidden = !mod;
       if (!group.strip) continue;
       const others = tl.selections.filter((s) => s.objectId !== obj.id);
       const cycle = cycleOf(puzzle, obj.id, chosen ? [...others, chosen] : others);
@@ -414,8 +427,8 @@ export class Controls {
     const used = this.changedRuns;
     const par = this.level.par;
     this.el.planner!.textContent = this.level.planner()
-      ? `🧠 Planner earned: three stars within ${par} replay${par > 1 ? "s" : ""}.`
-      : `🧠 Planner: three stars within ${par} replay${par > 1 ? "s" : ""} with changes (used ${used}). Plan first!`;
+      ? "🧠 Planner badge earned"
+      : `🧠 Planner: ★★★ within ${par} replay${par > 1 ? "s" : ""} · used ${used}`;
     this.el.planner!.classList.toggle("lost", !this.level.planner() && used >= par && (score?.stars ?? 0) < 3);
     this.el.goals!.replaceChildren(
       ...this.level.goals.map((text, i) => {

@@ -65,6 +65,11 @@ with sync_playwright() as p:
     page.on("response", lambda r: problems.append(f"HTTP {r.status} {r.url}") if r.status >= 400 else None)
     page.goto(URL)
     page.wait_for_timeout(1500)
+    # The day's intro is a modal over the page; a player closes it with its button or Escape.
+    if page.locator("#intro").is_visible():
+        page.keyboard.press("Escape")
+        if page.locator("#intro").is_visible():
+            failures.append("Escape did not close the day's intro")
     shot(page, "1-start.png")
     page.locator("[data-el=speed]").click()  # 2.5x playback; outcomes do not depend on speed
 

@@ -33,7 +33,14 @@ export class PlanLayer {
         const row = document.createElement("div");
         const name = document.createElement("b");
         name.style.color = actorColor(puzzle, actorId);
-        name.textContent = puzzle.actors.find((a) => a.id === actorId)?.label.replace(/^the /, "") ?? actorId;
+        const label = puzzle.actors.find((a) => a.id === actorId)?.label.replace(/^the /, "") ?? actorId;
+        const full = document.createElement("span");
+        full.className = "full";
+        full.textContent = label;
+        const short = document.createElement("span");
+        short.className = "short";
+        short.textContent = label.charAt(0).toUpperCase();
+        name.append(full, short);
         row.append(name, ` :${String(tick).padStart(2, "0")}`);
         badge.append(row);
       }

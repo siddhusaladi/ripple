@@ -28,8 +28,11 @@ const sfx = new Sfx();
 let best = loadBest();
 let planners = loadPlanner();
 
-// Size the stage to the map so the canvas fills it without letterboxing.
-document.querySelector<HTMLElement>("#stage")!.style.aspectRatio = `${puzzle.map[0]!.length} / ${puzzle.map.length}`;
+// Size the stage to the map so the canvas fills it without letterboxing. --ratio lets CSS cap the
+// stage by the viewport height while keeping this exact shape.
+const stageEl = document.querySelector<HTMLElement>("#stage")!;
+stageEl.style.aspectRatio = `${puzzle.map[0]!.length} / ${puzzle.map.length}`;
+document.documentElement.style.setProperty("--ratio", String(puzzle.map[0]!.length / puzzle.map.length));
 document.querySelector<HTMLElement>("#title")!.textContent = `${level.day} · ${puzzle.title}`;
 document.title = `RIPPLE · ${level.day}: ${puzzle.title}`;
 
@@ -62,6 +65,9 @@ for (const clue of level.clues) {
   pin.className = "clue";
   pin.textContent = "?";
   pin.title = "Clue";
+  if (clue.x < cols / 3) pin.classList.add("anchor-left");
+  else if (clue.x > (2 * cols) / 3) pin.classList.add("anchor-right");
+  if (clue.y < rows / 2) pin.classList.add("below");
   pin.style.left = `${((clue.x + 0.5) / cols) * 100}%`;
   pin.style.top = `${((clue.y + 0.5) / rows) * 100}%`;
   const note = document.createElement("div");
@@ -69,23 +75,26 @@ for (const clue of level.clues) {
   note.textContent = clue.text;
   note.hidden = true;
   pin.addEventListener("click", () => {
-    note.hidden = !note.hidden;
+    const open = note.hidden;
+    for (const other of overlay.querySelectorAll<HTMLElement>(".clue-note")) other.hidden = true;
+    note.hidden = !open;
     pin.blur();
   });
   pin.append(note);
   overlay.append(pin);
 }
 
-// Level intro card: the day's story, shown until the first run starts.
-const intro = document.createElement("div");
-intro.className = "intro-card";
+// Level intro: the day's story in a modal, shown until the first run starts.
+const intro = document.querySelector<HTMLElement>("#intro")!;
 intro.innerHTML = `
-  <div class="intro-day">${level.day.toUpperCase()}</div>
-  <h2>${puzzle.title}</h2>
-  <p>${puzzle.intro}</p>
-  <p class="intro-rule">${level.maxEdits === 1 ? "You may change one thing." : `You may change up to ${level.maxEdits} things.`}
-  Watch what happens first.</p>
-  <button class="primary">▶ Watch the morning</button>`;
+  <div class="menu-card intro-card" role="dialog" aria-label="${level.day}">
+    <div class="intro-day">${level.day.toUpperCase()}</div>
+    <h2>${puzzle.title}</h2>
+    <p>${puzzle.intro}</p>
+    <p class="intro-rule">${level.maxEdits === 1 ? "You may change one thing." : `You may change up to ${level.maxEdits} things.`}
+    Watch what happens first.</p>
+    <button class="primary">▶ Watch the morning</button>
+  </div>`;
 intro.querySelector("button")!.addEventListener("click", () => {
   intro.hidden = true;
   if (timeline.phase === "ready") {
@@ -93,7 +102,6 @@ intro.querySelector("button")!.addEventListener("click", () => {
     controls.render();
   }
 });
-overlay.append(intro);
 
 /** The morning starts at 7:00:00; one tick is one second. */
 function clockText(tick: number): string {
@@ -149,6 +157,7 @@ const controls = new Controls(
       renderMenu();
     },
   },
+  document.querySelector<HTMLElement>("#transport")!,
 );
 
 scene = new GameScene(timeline, {
@@ -206,6 +215,8 @@ function renderMenu(): void {
 }
 function toggleMenu(show: boolean): void {
   menu.hidden = !show;
+  // The day's intro follows the menu, until the first run has started.
+  intro.hidden = show || timeline.runsStarted > 0;
 }
 document.querySelector<HTMLButtonElement>("#week")!.addEventListener("click", (e) => {
   toggleMenu(menu.hidden);
@@ -215,7 +226,12 @@ menu.addEventListener("click", (e) => {
   if (e.target === menu) toggleMenu(false);
 });
 window.addEventListener("keydown", (e) => {
-  if (e.key === "Escape") toggleMenu(false);
+  if (e.key !== "Escape") return;
+  if (!menu.hidden) toggleMenu(false);
+  else intro.hidden = true;
+});
+intro.addEventListener("click", (e) => {
+  if (e.target === intro) intro.hidden = true;
 });
 renderMenu();
 // Open on the title screen unless a day was asked for in the URL.
@@ -224,7 +240,8 @@ toggleMenu(!params.has("level"));
 // Plan view toggle (also P): routes, crossing times, before each replay.
 const planButton = document.querySelector<HTMLButtonElement>("#plan")!;
 const showPlan = (): void => {
-  planButton.textContent = planOn ? "🗺 Plan on" : "🗺 Plan off";
+  planButton.innerHTML = `<span class="icon">🗺</span><span class="label">Plan ${planOn ? "on" : "off"}</span>`;
+  planButton.classList.toggle("off", !planOn);
   scene?.setPlanVisible(planOn);
 };
 planButton.addEventListener("click", () => {
@@ -243,7 +260,7 @@ showPlan();
 // Sound toggle (also M). Sounds start only after a click or key press, as browsers require.
 const mute = document.querySelector<HTMLButtonElement>("#mute")!;
 const showMute = (): void => {
-  mute.textContent = sfx.muted ? "🔇 Sound off" : "🔊 Sound on";
+  mute.innerHTML = `<span class="icon">${sfx.muted ? "🔇" : "🔊"}</span><span class="label">Sound ${sfx.muted ? "off" : "on"}</span>`;
 };
 mute.addEventListener("click", () => {
   sfx.setMuted(!sfx.muted);
