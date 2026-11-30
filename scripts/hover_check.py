@@ -23,7 +23,9 @@ with sync_playwright() as p:
     browser = p.chromium.launch(channel="chrome", headless=True)
     for w, h in SIZES:
         page = browser.new_page(viewport={"width": w, "height": h})
+        page.set_default_timeout(5000)
         for level in range(1, 6):
+            print(f"{w}x{h} level {level}", flush=True)
             page.goto(f"{BASE}?level={level}"); page.wait_for_timeout(900)
             page.keyboard.press("Escape"); page.wait_for_timeout(200)
             page.evaluate(SETUP)

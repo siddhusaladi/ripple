@@ -282,6 +282,9 @@ new Phaser.Game({
   height: puzzle.map.length * TILE,
   backgroundColor: "#1d2430",
   pixelArt: true,
+  // All sound is ours (src/game/sfx.ts). Phaser's own sound system would create an AudioContext at
+  // boot, before any click, which Chrome blocks with a console warning on every page load.
+  audio: { noAudio: true },
   scale: { mode: Phaser.Scale.FIT, autoCenter: Phaser.Scale.CENTER_HORIZONTALLY },
   scene: [scene],
 });

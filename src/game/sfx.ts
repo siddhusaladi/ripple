@@ -6,14 +6,35 @@ export class Sfx {
   private ctx: AudioContext | null = null;
   private out: GainNode | null = null;
   private isMuted = readFlag(MUTE_KEY);
+  /**
+   * Browsers only let audio start inside a user gesture. The context is created in the first
+   * click or key press (Escape doesn't count in Chrome); until then sounds are skipped silently,
+   * instead of creating a context from the animation loop that the browser would block.
+   */
+  private unlocked = false;
+
+  constructor() {
+    if (typeof window === "undefined") return;
+    const unlock = (e: Event): void => {
+      if (e instanceof KeyboardEvent && (e.key === "Escape" || e.repeat)) return;
+      this.unlocked = true;
+      window.removeEventListener("pointerdown", unlock, true);
+      window.removeEventListener("keydown", unlock, true);
+      this.audio();
+    };
+    window.addEventListener("pointerdown", unlock, true);
+    window.addEventListener("keydown", unlock, true);
+  }
 
   get muted(): boolean {
     return this.isMuted;
   }
 
+  /** Called from a click or key press, so unmuting can also start audio. */
   setMuted(muted: boolean): void {
     this.isMuted = muted;
     writeFlag(MUTE_KEY, muted);
+    if (!muted) this.audio();
   }
 
   tick(): void {
@@ -60,7 +81,7 @@ export class Sfx {
   }
 
   private audio(): { ctx: AudioContext; out: GainNode } | null {
-    if (this.isMuted || typeof window === "undefined") return null;
+    if (this.isMuted || !this.unlocked || typeof window === "undefined") return null;
     if (!this.ctx) {
       const Ctor = window.AudioContext ?? (window as unknown as { webkitAudioContext?: typeof AudioContext }).webkitAudioContext;
       if (!Ctor) return null;

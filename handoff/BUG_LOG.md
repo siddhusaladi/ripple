@@ -184,3 +184,22 @@ debugging story. If a better one comes up, record it in full.
 - **Verification:** `scripts/hover_check.py`: **0 problems** (was 62). A
   map-hover check of all 28 objects and target spots on the five days: no
   highlight flicker, no layout shift, no highlight left stuck after leaving.
+
+## B8 Console warning on every page load: "The AudioContext was not allowed to start" (audio) — fixed
+
+- **Found:** session 7, by the new `scripts/campaign_sweep.py`, which plays all
+  163 options and combinations through the UI and fails on any console
+  warning. Outcomes: 0 mismatches. Browser problems: 5, the same warning once
+  per day loaded.
+- **First hypothesis (partly wrong):** my sound code created its AudioContext
+  from the animation loop (first clock tick), outside a click. Changed `Sfx`
+  to create the context inside the first click or key press (not Escape,
+  which Chrome does not count as a gesture) and stay silent until then. Sweep
+  again: **still 5 warnings**, so that was not the source.
+- **Cause:** Phaser's own sound manager creates an AudioContext when the game
+  boots, before any input, on every page load. RIPPLE never uses Phaser audio.
+- **Fix:** `audio: { noAudio: true }` in the Phaser config (`src/main.ts`). The
+  gesture unlock in `Sfx` stays (it is the correct pattern for our own sounds).
+- **Verification:** sweep: 163 runs, 0 mismatches, **0 browser problems**. An
+  instrumented page shows no AudioContext before input, none after Escape, one
+  created by the first click, state `running` during playback, no warnings.
