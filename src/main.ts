@@ -91,6 +91,14 @@ document.addEventListener("pointerdown", (e) => {
 
 // Level intro: the day's story in a modal, shown until the first run starts.
 const intro = document.querySelector<HTMLElement>("#intro")!;
+
+// On phones the map + playback bar are pinned to the top; tell scrolling (focus, results) about it,
+// so nothing scrolls into view underneath the pinned area.
+const playArea = document.querySelector<HTMLElement>("#play-area")!;
+new ResizeObserver(() => {
+  const pinned = getComputedStyle(playArea).position === "sticky";
+  document.documentElement.style.setProperty("--sticky-h", pinned ? `${playArea.offsetHeight}px` : "0px");
+}).observe(playArea);
 intro.innerHTML = `
   <div class="menu-card intro-card" role="dialog" aria-label="${level.day}">
     <div class="intro-day">${level.day.toUpperCase()}</div>

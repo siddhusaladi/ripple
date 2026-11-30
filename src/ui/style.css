@@ -23,7 +23,7 @@
 /* ---- Base --------------------------------------------------------------------------------- */
 * { box-sizing: border-box; }
 /* A page scrollbar appearing would narrow the window and make Phaser rescale the map (jitter). */
-html { -webkit-text-size-adjust: 100%; scrollbar-gutter: stable; }
+html { -webkit-text-size-adjust: 100%; scrollbar-gutter: stable; scroll-padding-top: calc(var(--sticky-h, 0px) + 8px); }
 body {
   margin: 0;
   min-height: 100svh;
@@ -102,7 +102,7 @@ header h1 { margin: 0; font-size: 26px; letter-spacing: 6px; color: var(--accent
 
 /* ---- Panel --------------------------------------------------------------------------------- */
 .story { margin: 0; }
-.result { border-radius: 4px; padding: 9px 12px; }
+.result { border-radius: 4px; padding: 9px 12px; scroll-margin-top: calc(var(--sticky-h, 0px) + 8px); scroll-margin-bottom: 8px; }
 .result.success { background: #1f3b25; border: 1px solid var(--good); }
 .result.failure { background: #3d2020; border: 1px solid var(--bad); }
 .result-head { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; }

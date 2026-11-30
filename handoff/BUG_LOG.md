@@ -261,3 +261,23 @@ debugging story. If a better one comes up, record it in full.
 - **Verification:** the same three captures now show a steady white outline;
   no console errors; DOM hover check 0, map hover check clean, layout check
   stable, smoke PASSED, `npm test` 145/145.
+
+## B12 After a run on a phone held sideways, the result was scrolled out of sight (UI) — fixed
+
+- **Found:** session 7, checking the end-of-run screen at phone sizes: in
+  landscape the result box (title, stars, explanation, "Next") was at
+  y = −658, above the visible part of the panel, because choosing options had
+  scrolled the panel down. Only the banner on the map showed the outcome.
+- **First fix (partly wrong):** `scrollIntoView` on the result. Landscape and
+  portrait were fine, but on a 1280×720 laptop it also scrolled the **page**
+  by 35 px (it scrolls every scrollable ancestor), moving the whole layout at
+  the end of every run.
+- **Fix:** `Controls.revealResult()` scrolls only the right container, and only
+  if the result isn't already visible: the panel when it scrolls on its own
+  (wide and landscape layouts), otherwise the page, below the pinned map on
+  phones (`--sticky-h`, set from the pinned area's height; also used as
+  `scroll-padding-top` so keyboard focus never lands under it).
+- **Verification:** result top after a run: portrait 445 (pinned area ends at
+  348), landscape 43, desktop 1280×720 and 1440×900 page scroll 0. Unit
+  146/146, smoke PASSED, hover 0, layout stable, fuzz (phone, landscape) 0,
+  sweep 163/163 with 0 problems.

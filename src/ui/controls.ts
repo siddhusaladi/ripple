@@ -311,6 +311,8 @@ export class Controls {
       }
       this.attempts.push({ label: this.describeSelection(), success: result.success, stars: this.lastScore?.stars ?? null });
       if (this.level && this.lastScore) this.level.onScored(this.lastScore.stars);
+      // Bring the new result into view once (the panel may be scrolled down to the options).
+      requestAnimationFrame(() => this.revealResult());
     }
     if (!finished) this.lastScore = null;
     this.renderGoals();
@@ -391,6 +393,25 @@ export class Controls {
           ? "That was the accident. Rewind and change one thing in the neighborhood."
           : "Something changed, but not enough. Rewind and try a different object.";
     }
+  }
+
+  /**
+   * Scrolls just enough to show the result's top: inside the panel when it scrolls on its own
+   * (wide and landscape layouts), otherwise the page, below the pinned map on phones. Never
+   * scrolls the page on wide screens (that moved the whole layout at the end of every run).
+   */
+  private revealResult(): void {
+    const box = this.el.result!;
+    const panel = box.closest<HTMLElement>("#panel");
+    const margin = 8;
+    if (panel && getComputedStyle(panel).overflowY !== "visible") {
+      const offset = box.getBoundingClientRect().top - panel.getBoundingClientRect().top;
+      if (offset < 0 || offset > panel.clientHeight - 40) panel.scrollTo({ top: panel.scrollTop + offset - margin, behavior: "smooth" });
+      return;
+    }
+    const pinned = parseFloat(getComputedStyle(document.documentElement).getPropertyValue("--sticky-h")) || 0;
+    const top = box.getBoundingClientRect().top;
+    if (top < pinned || top > window.innerHeight - 60) window.scrollBy({ top: top - pinned - margin, behavior: "smooth" });
   }
 
   /** Notes under each object's options, and each light's schedule (previewing the hovered option). */
