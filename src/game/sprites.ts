@@ -20,6 +20,8 @@ export const GROUND_FRAMES: Readonly<Record<string, number>> = {
   z: 405, // crosswalk stripes
   p: 109, // plaza paving
   b: 460, // bike path (dark asphalt)
+  v: 441, // plain asphalt (north-south road)
+  k: 460, // bike crossing over the road (bike-path asphalt)
 };
 
 /** Frames drawn on top of the ground. */
@@ -37,18 +39,26 @@ export const ACTOR_FRAMES: Readonly<Record<ActorKind, readonly number[]>> = {
   car: [395, 422], // 1x2 taxi, drawn rotated to face east
 };
 
+/** Alternative looks for individual actors (campaign `appearance`); vehicles are 1x2 front views. */
+export const APPEARANCE_FRAMES: Readonly<Record<string, readonly number[]>> = {
+  kid: [23], // brown hair, green shirt
+  grandma: [185], // grey hair
+  van: [399, 426], // green delivery van
+};
+
 /** Frames for editable objects, keyed by object kind / obstacle appearance. */
 export const OBJECT_FRAMES: Readonly<Record<string, number>> = {
   traffic_light: 408,
   trash_can: 280,
   crate: 273,
+  barrier: 248, // striped road barrier
 };
 
 /** Which map characters each travel mode may stand on (used to validate art against the graph). */
 export const WALKABLE_TILES: Readonly<Record<"foot" | "car" | "bike", string>> = {
   foot: "spz",
-  car: "=z",
-  bike: "b",
+  car: "=zvk",
+  bike: "bk",
 };
 
 /** On-map name tags, keyed by the map character whose tiles they name. Rendering only. */

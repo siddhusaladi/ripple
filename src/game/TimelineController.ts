@@ -271,6 +271,35 @@ export class TimelineController {
     return obj.tile;
   }
 
+  /**
+   * The direction an actor faces (unit steps in tiles): the segment it is on or about to take,
+   * else its most recent movement, else the first step of its planned route, else east.
+   */
+  heading(actorId: string): { dx: number; dy: number } {
+    const snaps = this.current.snapshots;
+    const tileAt = (i: number): Tile => this.nodeTile(this.findActor(snaps[Math.max(0, Math.min(i, snaps.length - 1))]!, actorId).node);
+    const step = (i: number): { dx: number; dy: number } | null => {
+      const a = tileAt(i);
+      const b = tileAt(i + 1);
+      return a.x === b.x && a.y === b.y ? null : { dx: Math.sign(b.x - a.x), dy: Math.sign(b.y - a.y) };
+    };
+    for (let i = this.tick; i >= 0; i--) {
+      const s = step(i);
+      if (s) return s;
+    }
+    for (let i = this.tick + 1; i < snaps.length - 1; i++) {
+      const s = step(i);
+      if (s) return s;
+    }
+    const plan = this.current.events.find((e) => e.type === "route_planned" && e.actorId === actorId);
+    if (plan?.type === "route_planned" && plan.nodes.length > 1) {
+      const a = this.nodeTile(plan.nodes[0]!);
+      const b = this.nodeTile(plan.nodes[1]!);
+      return { dx: Math.sign(b.x - a.x), dy: Math.sign(b.y - a.y) };
+    }
+    return { dx: 1, dy: 0 };
+  }
+
   signalGreen(signalId: string): boolean {
     return this.snapshot().signals.find((s) => s.id === signalId)?.green ?? true;
   }

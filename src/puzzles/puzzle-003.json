@@ -1,0 +1,473 @@
+{
+  "id": "puzzle-003",
+  "title": "Fender Bender",
+  "intro": "Wednesday. Rosa walks to the bakery the moment it opens. A taxi is racing across town, and a van is crawling from corner to corner. Change one thing.",
+  "maxTicks": 40,
+  "map": [
+    "#########.v....t....HHHH",
+    "#########.v.t.......HHHH",
+    "#########.v......t..HHdH",
+    "#########.v...........p.",
+    "#########.v..t.....t..p.",
+    "#########.v.....t.....pt",
+    "#########.v.t.....ppp.p.",
+    "ssssssssssvsssssssssssss",
+    "================z=======",
+    "================z=======",
+    "ssssssssssvsssssssssssss",
+    "##########v##CdC########",
+    "##########v##CCC########"
+  ],
+  "nodes": [
+    {
+      "id": "s22_3",
+      "x": 22,
+      "y": 3
+    },
+    {
+      "id": "s22_4",
+      "x": 22,
+      "y": 4
+    },
+    {
+      "id": "s22_5",
+      "x": 22,
+      "y": 5
+    },
+    {
+      "id": "s22_6",
+      "x": 22,
+      "y": 6
+    },
+    {
+      "id": "s22_7",
+      "x": 22,
+      "y": 7
+    },
+    {
+      "id": "s21_7",
+      "x": 21,
+      "y": 7
+    },
+    {
+      "id": "s20_7",
+      "x": 20,
+      "y": 7
+    },
+    {
+      "id": "s19_7",
+      "x": 19,
+      "y": 7
+    },
+    {
+      "id": "s18_7",
+      "x": 18,
+      "y": 7
+    },
+    {
+      "id": "s17_7",
+      "x": 17,
+      "y": 7
+    },
+    {
+      "id": "s16_7",
+      "x": 16,
+      "y": 7
+    },
+    {
+      "id": "x16_8",
+      "x": 16,
+      "y": 8
+    },
+    {
+      "id": "x16_9",
+      "x": 16,
+      "y": 9
+    },
+    {
+      "id": "s16_10",
+      "x": 16,
+      "y": 10
+    },
+    {
+      "id": "s15_10",
+      "x": 15,
+      "y": 10
+    },
+    {
+      "id": "s14_10",
+      "x": 14,
+      "y": 10
+    },
+    {
+      "id": "s20_6",
+      "x": 20,
+      "y": 6
+    },
+    {
+      "id": "s19_6",
+      "x": 19,
+      "y": 6
+    },
+    {
+      "id": "s18_6",
+      "x": 18,
+      "y": 6
+    },
+    {
+      "id": "r4_9",
+      "x": 4,
+      "y": 9
+    },
+    {
+      "id": "r5_9",
+      "x": 5,
+      "y": 9
+    },
+    {
+      "id": "r6_9",
+      "x": 6,
+      "y": 9
+    },
+    {
+      "id": "r7_9",
+      "x": 7,
+      "y": 9
+    },
+    {
+      "id": "r8_9",
+      "x": 8,
+      "y": 9
+    },
+    {
+      "id": "r9_9",
+      "x": 9,
+      "y": 9
+    },
+    {
+      "id": "j10_9",
+      "x": 10,
+      "y": 9
+    },
+    {
+      "id": "r11_9",
+      "x": 11,
+      "y": 9
+    },
+    {
+      "id": "r12_9",
+      "x": 12,
+      "y": 9
+    },
+    {
+      "id": "r13_9",
+      "x": 13,
+      "y": 9
+    },
+    {
+      "id": "r14_9",
+      "x": 14,
+      "y": 9
+    },
+    {
+      "id": "r15_9",
+      "x": 15,
+      "y": 9
+    },
+    {
+      "id": "r17_9",
+      "x": 17,
+      "y": 9
+    },
+    {
+      "id": "r18_9",
+      "x": 18,
+      "y": 9
+    },
+    {
+      "id": "r19_9",
+      "x": 19,
+      "y": 9
+    },
+    {
+      "id": "r20_9",
+      "x": 20,
+      "y": 9
+    },
+    {
+      "id": "r21_9",
+      "x": 21,
+      "y": 9
+    },
+    {
+      "id": "r22_9",
+      "x": 22,
+      "y": 9
+    },
+    {
+      "id": "r23_9",
+      "x": 23,
+      "y": 9
+    },
+    {
+      "id": "v10_3",
+      "x": 10,
+      "y": 3
+    },
+    {
+      "id": "v10_4",
+      "x": 10,
+      "y": 4
+    },
+    {
+      "id": "v10_5",
+      "x": 10,
+      "y": 5
+    },
+    {
+      "id": "v10_6",
+      "x": 10,
+      "y": 6
+    },
+    {
+      "id": "v10_7",
+      "x": 10,
+      "y": 7
+    },
+    {
+      "id": "v10_8",
+      "x": 10,
+      "y": 8
+    },
+    {
+      "id": "v10_10",
+      "x": 10,
+      "y": 10
+    },
+    {
+      "id": "v10_11",
+      "x": 10,
+      "y": 11
+    },
+    {
+      "id": "v10_12",
+      "x": 10,
+      "y": 12
+    }
+  ],
+  "edges": [
+    {
+      "chain": [
+        "s22_3",
+        "s22_4",
+        "s22_5",
+        "s22_6",
+        "s22_7",
+        "s21_7",
+        "s20_7",
+        "s19_7",
+        "s18_7",
+        "s17_7",
+        "s16_7",
+        "x16_8",
+        "x16_9",
+        "s16_10",
+        "s15_10",
+        "s14_10"
+      ],
+      "modes": [
+        "foot"
+      ]
+    },
+    {
+      "chain": [
+        "s20_7",
+        "s20_6",
+        "s19_6",
+        "s18_6",
+        "s18_7"
+      ],
+      "modes": [
+        "foot"
+      ]
+    },
+    {
+      "chain": [
+        "r4_9",
+        "r5_9",
+        "r6_9",
+        "r7_9",
+        "r8_9",
+        "r9_9",
+        "j10_9",
+        "r11_9",
+        "r12_9",
+        "r13_9",
+        "r14_9",
+        "r15_9",
+        "x16_9",
+        "r17_9",
+        "r18_9",
+        "r19_9",
+        "r20_9",
+        "r21_9",
+        "r22_9",
+        "r23_9"
+      ],
+      "modes": [
+        "car"
+      ],
+      "oneWay": true
+    },
+    {
+      "chain": [
+        "v10_3",
+        "v10_4",
+        "v10_5",
+        "v10_6",
+        "v10_7",
+        "v10_8"
+      ],
+      "modes": [
+        "car"
+      ],
+      "oneWay": true
+    },
+    {
+      "chain": [
+        "v10_8",
+        "j10_9"
+      ],
+      "modes": [
+        "car"
+      ],
+      "oneWay": true,
+      "signal": "corner_light"
+    },
+    {
+      "chain": [
+        "j10_9",
+        "v10_10",
+        "v10_11",
+        "v10_12"
+      ],
+      "modes": [
+        "car"
+      ],
+      "oneWay": true
+    }
+  ],
+  "landmarks": [
+    {
+      "id": "crossing",
+      "node": "x16_9",
+      "label": "the crosswalk"
+    },
+    {
+      "id": "junction",
+      "node": "j10_9",
+      "label": "the junction"
+    }
+  ],
+  "actors": [
+    {
+      "id": "rosa",
+      "kind": "pedestrian",
+      "label": "Rosa",
+      "start": "s22_3",
+      "destination": "s14_10"
+    },
+    {
+      "id": "taxi",
+      "kind": "car",
+      "label": "the taxi",
+      "start": "r4_9",
+      "destination": "r23_9"
+    },
+    {
+      "id": "van",
+      "kind": "car",
+      "label": "the van",
+      "start": "v10_3",
+      "destination": "v10_12"
+    }
+  ],
+  "protagonist": "rosa",
+  "objects": [
+    {
+      "id": "corner_light",
+      "kind": "traffic_light",
+      "label": "Corner light (van)",
+      "tile": {
+        "x": 11,
+        "y": 7
+      },
+      "cycle": {
+        "period": 8,
+        "greenTicks": 4,
+        "offset": 0
+      },
+      "modifications": [
+        {
+          "id": "shorter_red",
+          "label": "Shorter red for the van",
+          "description": "The van's light turns green two seconds sooner (t=6).",
+          "cycle": {
+            "period": 8,
+            "greenTicks": 4,
+            "offset": 2
+          }
+        },
+        {
+          "id": "longer_red",
+          "label": "Longer red for the van",
+          "description": "The van waits two seconds longer (green at t=10).",
+          "cycle": {
+            "period": 8,
+            "greenTicks": 4,
+            "offset": 6
+          }
+        }
+      ]
+    },
+    {
+      "id": "barrier",
+      "kind": "obstacle",
+      "appearance": "barrier",
+      "label": "Road barrier",
+      "tile": {
+        "x": 18,
+        "y": 4
+      },
+      "modifications": [
+        {
+          "id": "on_the_sidewalk",
+          "label": "Block Rosa's sidewalk",
+          "description": "Rosa steps around it through the little garden (+2 steps).",
+          "tile": {
+            "x": 19,
+            "y": 7
+          }
+        },
+        {
+          "id": "on_her_path",
+          "label": "Block Rosa's garden path",
+          "description": "Right outside Rosa's door.",
+          "tile": {
+            "x": 22,
+            "y": 5
+          }
+        },
+        {
+          "id": "on_the_road",
+          "label": "Block the taxi's road",
+          "description": "Close Main Street west of the junction.",
+          "tile": {
+            "x": 7,
+            "y": 9
+          }
+        }
+      ]
+    }
+  ]
+}

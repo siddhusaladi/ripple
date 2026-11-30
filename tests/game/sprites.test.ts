@@ -3,34 +3,50 @@
 import { describe, expect, it } from "vitest";
 import { GROUND_FRAMES, OBJECT_FRAMES, WALKABLE_TILES, labelAnchors } from "../../src/game/sprites";
 import { KIND_TRAITS } from "../../src/simulation";
-import { PUZZLE_001 } from "../../src/puzzles";
+import { CATALOG, PUZZLE_001 } from "../../src/puzzles";
+import { APPEARANCE_FRAMES } from "../../src/game/sprites";
+import { LEVELS } from "../../src/game/campaign";
 
-const charAt = (x: number, y: number): string => PUZZLE_001.map[y]![x]!;
+for (const puzzle of CATALOG) {
+  const charAt = (x: number, y: number): string => puzzle.map[y]![x]!;
 
-describe("Puzzle 001 art", () => {
-  it("has a frame for every map character", () => {
-    const chars = new Set(PUZZLE_001.map.join(""));
-    for (const ch of chars) expect(GROUND_FRAMES, `map char "${ch}"`).toHaveProperty(ch);
-  });
+  describe(`${puzzle.id} art`, () => {
+    it("has a frame for every map character", () => {
+      const chars = new Set(puzzle.map.join(""));
+      for (const ch of chars) expect(GROUND_FRAMES, `map char "${ch}"`).toHaveProperty(ch);
+    });
 
-  it("places every node on a tile its travel modes can use", () => {
-    for (const chain of PUZZLE_001.edges) {
-      for (const id of chain.chain) {
-        const node = PUZZLE_001.nodes.find((n) => n.id === id)!;
-        for (const mode of chain.modes) {
-          expect(WALKABLE_TILES[mode], `${id} (${mode}) on "${charAt(node.x, node.y)}"`).toContain(charAt(node.x, node.y));
+    it("places every node on a tile its travel modes can use", () => {
+      for (const chain of puzzle.edges) {
+        for (const id of chain.chain) {
+          const node = puzzle.nodes.find((n) => n.id === id)!;
+          for (const mode of chain.modes) {
+            expect(WALKABLE_TILES[mode], `${id} (${mode}) on "${charAt(node.x, node.y)}"`).toContain(charAt(node.x, node.y));
+          }
         }
       }
-    }
-  });
+    });
 
-  it("has a frame for every object and starts actors on matching tiles", () => {
-    for (const obj of PUZZLE_001.objects) {
-      expect(OBJECT_FRAMES).toHaveProperty(obj.kind === "obstacle" ? obj.appearance : obj.kind);
-    }
-    for (const actor of PUZZLE_001.actors) {
-      const node = PUZZLE_001.nodes.find((n) => n.id === actor.start)!;
-      expect(WALKABLE_TILES[KIND_TRAITS[actor.kind].mode]).toContain(charAt(node.x, node.y));
+    it("has a frame for every object and starts actors on matching tiles", () => {
+      for (const obj of puzzle.objects) {
+        expect(OBJECT_FRAMES).toHaveProperty(obj.kind === "obstacle" ? obj.appearance : obj.kind);
+      }
+      for (const actor of puzzle.actors) {
+        const node = puzzle.nodes.find((n) => n.id === actor.start)!;
+        expect(WALKABLE_TILES[KIND_TRAITS[actor.kind].mode]).toContain(charAt(node.x, node.y));
+      }
+    });
+  });
+}
+
+describe("campaign levels", () => {
+  it("use only known sprites and label characters that exist on their map", () => {
+    for (const level of LEVELS) {
+      for (const [actorId, look] of Object.entries(level.appearance)) {
+        expect(level.puzzle.actors.map((a) => a.id)).toContain(actorId);
+        expect(APPEARANCE_FRAMES).toHaveProperty(look);
+      }
+      for (const ch of Object.keys(level.labels)) expect(level.puzzle.map.join("")).toContain(ch);
     }
   });
 });

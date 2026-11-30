@@ -1,0 +1,465 @@
+{
+  "id": "puzzle-002",
+  "title": "The Second Car",
+  "intro": "Tuesday. Leo walks to school and never looks both ways. A taxi and a delivery van are both on Main Street this morning. Change one thing.",
+  "maxTicks": 40,
+  "map": [
+    "############.t.......t..",
+    "############.....t......",
+    "############............",
+    "############.......t....",
+    "HHHHHH.t.......t........",
+    "HHHHHH....ppp.........t.",
+    "HHHHdH.pppp.p...t...t...",
+    "ssssssssssssssssssssssss",
+    "==============z=========",
+    "==============z=========",
+    "ssssssssssssssssssssssss",
+    "###############CCdCC####",
+    "###############CCCCC####"
+  ],
+  "nodes": [
+    {
+      "id": "s4_7",
+      "x": 4,
+      "y": 7
+    },
+    {
+      "id": "s5_7",
+      "x": 5,
+      "y": 7
+    },
+    {
+      "id": "s6_7",
+      "x": 6,
+      "y": 7
+    },
+    {
+      "id": "s7_7",
+      "x": 7,
+      "y": 7
+    },
+    {
+      "id": "s8_7",
+      "x": 8,
+      "y": 7
+    },
+    {
+      "id": "s9_7",
+      "x": 9,
+      "y": 7
+    },
+    {
+      "id": "s10_7",
+      "x": 10,
+      "y": 7
+    },
+    {
+      "id": "s11_7",
+      "x": 11,
+      "y": 7
+    },
+    {
+      "id": "s12_7",
+      "x": 12,
+      "y": 7
+    },
+    {
+      "id": "s13_7",
+      "x": 13,
+      "y": 7
+    },
+    {
+      "id": "s14_7",
+      "x": 14,
+      "y": 7
+    },
+    {
+      "id": "x14_8",
+      "x": 14,
+      "y": 8
+    },
+    {
+      "id": "x14_9",
+      "x": 14,
+      "y": 9
+    },
+    {
+      "id": "s14_10",
+      "x": 14,
+      "y": 10
+    },
+    {
+      "id": "s15_10",
+      "x": 15,
+      "y": 10
+    },
+    {
+      "id": "s16_10",
+      "x": 16,
+      "y": 10
+    },
+    {
+      "id": "s17_10",
+      "x": 17,
+      "y": 10
+    },
+    {
+      "id": "s7_6",
+      "x": 7,
+      "y": 6
+    },
+    {
+      "id": "s8_6",
+      "x": 8,
+      "y": 6
+    },
+    {
+      "id": "s9_6",
+      "x": 9,
+      "y": 6
+    },
+    {
+      "id": "s10_6",
+      "x": 10,
+      "y": 6
+    },
+    {
+      "id": "s10_5",
+      "x": 10,
+      "y": 5
+    },
+    {
+      "id": "s11_5",
+      "x": 11,
+      "y": 5
+    },
+    {
+      "id": "s12_5",
+      "x": 12,
+      "y": 5
+    },
+    {
+      "id": "s12_6",
+      "x": 12,
+      "y": 6
+    },
+    {
+      "id": "r0_9",
+      "x": 0,
+      "y": 9
+    },
+    {
+      "id": "r1_9",
+      "x": 1,
+      "y": 9
+    },
+    {
+      "id": "r2_9",
+      "x": 2,
+      "y": 9
+    },
+    {
+      "id": "r3_9",
+      "x": 3,
+      "y": 9
+    },
+    {
+      "id": "r4_9",
+      "x": 4,
+      "y": 9
+    },
+    {
+      "id": "r5_9",
+      "x": 5,
+      "y": 9
+    },
+    {
+      "id": "r6_9",
+      "x": 6,
+      "y": 9
+    },
+    {
+      "id": "r7_9",
+      "x": 7,
+      "y": 9
+    },
+    {
+      "id": "r8_9",
+      "x": 8,
+      "y": 9
+    },
+    {
+      "id": "r9_9",
+      "x": 9,
+      "y": 9
+    },
+    {
+      "id": "r10_9",
+      "x": 10,
+      "y": 9
+    },
+    {
+      "id": "r11_9",
+      "x": 11,
+      "y": 9
+    },
+    {
+      "id": "r12_9",
+      "x": 12,
+      "y": 9
+    },
+    {
+      "id": "r13_9",
+      "x": 13,
+      "y": 9
+    },
+    {
+      "id": "r15_9",
+      "x": 15,
+      "y": 9
+    },
+    {
+      "id": "r16_9",
+      "x": 16,
+      "y": 9
+    },
+    {
+      "id": "r17_9",
+      "x": 17,
+      "y": 9
+    },
+    {
+      "id": "r18_9",
+      "x": 18,
+      "y": 9
+    },
+    {
+      "id": "r19_9",
+      "x": 19,
+      "y": 9
+    },
+    {
+      "id": "r20_9",
+      "x": 20,
+      "y": 9
+    },
+    {
+      "id": "r21_9",
+      "x": 21,
+      "y": 9
+    },
+    {
+      "id": "r22_9",
+      "x": 22,
+      "y": 9
+    },
+    {
+      "id": "r23_9",
+      "x": 23,
+      "y": 9
+    }
+  ],
+  "edges": [
+    {
+      "chain": [
+        "s4_7",
+        "s5_7",
+        "s6_7",
+        "s7_7",
+        "s8_7",
+        "s9_7",
+        "s10_7",
+        "s11_7",
+        "s12_7",
+        "s13_7",
+        "s14_7",
+        "x14_8",
+        "x14_9",
+        "s14_10",
+        "s15_10",
+        "s16_10",
+        "s17_10"
+      ],
+      "modes": [
+        "foot"
+      ]
+    },
+    {
+      "chain": [
+        "s7_7",
+        "s7_6",
+        "s8_6",
+        "s9_6",
+        "s9_7"
+      ],
+      "modes": [
+        "foot"
+      ]
+    },
+    {
+      "chain": [
+        "s10_7",
+        "s10_6",
+        "s10_5",
+        "s11_5",
+        "s12_5",
+        "s12_6",
+        "s12_7"
+      ],
+      "modes": [
+        "foot"
+      ]
+    },
+    {
+      "chain": [
+        "r0_9",
+        "r1_9",
+        "r2_9",
+        "r3_9",
+        "r4_9",
+        "r5_9",
+        "r6_9",
+        "r7_9",
+        "r8_9",
+        "r9_9",
+        "r10_9",
+        "r11_9",
+        "r12_9",
+        "r13_9"
+      ],
+      "modes": [
+        "car"
+      ],
+      "oneWay": true
+    },
+    {
+      "chain": [
+        "r13_9",
+        "x14_9"
+      ],
+      "modes": [
+        "car"
+      ],
+      "oneWay": true,
+      "signal": "traffic_light"
+    },
+    {
+      "chain": [
+        "x14_9",
+        "r15_9",
+        "r16_9",
+        "r17_9",
+        "r18_9",
+        "r19_9",
+        "r20_9",
+        "r21_9",
+        "r22_9",
+        "r23_9"
+      ],
+      "modes": [
+        "car"
+      ],
+      "oneWay": true
+    }
+  ],
+  "landmarks": [
+    {
+      "id": "crossing",
+      "node": "x14_9",
+      "label": "the crossing"
+    }
+  ],
+  "actors": [
+    {
+      "id": "leo",
+      "kind": "pedestrian",
+      "label": "Leo",
+      "start": "s4_7",
+      "destination": "s17_10"
+    },
+    {
+      "id": "taxi",
+      "kind": "car",
+      "label": "the taxi",
+      "start": "r2_9",
+      "destination": "r23_9"
+    },
+    {
+      "id": "van",
+      "kind": "car",
+      "label": "the van",
+      "start": "r0_9",
+      "destination": "r23_9"
+    }
+  ],
+  "protagonist": "leo",
+  "objects": [
+    {
+      "id": "traffic_light",
+      "kind": "traffic_light",
+      "label": "Traffic light",
+      "tile": {
+        "x": 13,
+        "y": 10
+      },
+      "cycle": {
+        "period": 8,
+        "greenTicks": 5,
+        "offset": 0
+      },
+      "modifications": [
+        {
+          "id": "quick_red",
+          "label": "Quick red",
+          "description": "A short red: the light turns red at t=12 and green again one second later.",
+          "cycle": {
+            "period": 8,
+            "greenTicks": 5,
+            "offset": 3
+          }
+        },
+        {
+          "id": "long_red",
+          "label": "Long red",
+          "description": "A long red: red from t=12 to t=14, green again at t=15.",
+          "cycle": {
+            "period": 8,
+            "greenTicks": 5,
+            "offset": 1
+          }
+        }
+      ]
+    },
+    {
+      "id": "trash_can",
+      "kind": "obstacle",
+      "appearance": "trash_can",
+      "label": "Trash can",
+      "tile": {
+        "x": 6,
+        "y": 5
+      },
+      "modifications": [
+        {
+          "id": "by_the_plaza",
+          "label": "Block the sidewalk by the plaza",
+          "description": "Leo steps around it through the plaza (+2 steps).",
+          "tile": {
+            "x": 8,
+            "y": 7
+          }
+        },
+        {
+          "id": "by_the_flowers",
+          "label": "Block the sidewalk by the flower beds",
+          "description": "Leo walks the long way around the flower beds (+4 steps).",
+          "tile": {
+            "x": 11,
+            "y": 7
+          }
+        }
+      ]
+    }
+  ]
+}

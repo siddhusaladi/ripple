@@ -1,0 +1,573 @@
+{
+  "id": "puzzle-004",
+  "title": "Rush Hour",
+  "intro": "Thursday, rush hour. Maya is late again, and a cyclist is out on the park loop. You can change two things this morning.",
+  "maxTicks": 40,
+  "map": [
+    "############........t...",
+    "############t..t........",
+    "############............",
+    ".............bbbbbbbbb..",
+    "HHHHHH..t....b..........",
+    "HHHHHH....t..bbbbbb...t.",
+    "HHHHdH........bbb.b..t..",
+    "ssssssssssssssssssbsssss",
+    "==============z===k=====",
+    "==============z===k=====",
+    "ssssssssssssssssssbsssss",
+    "###############CdCb#####",
+    "###############CCCb#####"
+  ],
+  "nodes": [
+    {
+      "id": "s4_7",
+      "x": 4,
+      "y": 7
+    },
+    {
+      "id": "s5_7",
+      "x": 5,
+      "y": 7
+    },
+    {
+      "id": "s6_7",
+      "x": 6,
+      "y": 7
+    },
+    {
+      "id": "s7_7",
+      "x": 7,
+      "y": 7
+    },
+    {
+      "id": "s8_7",
+      "x": 8,
+      "y": 7
+    },
+    {
+      "id": "s9_7",
+      "x": 9,
+      "y": 7
+    },
+    {
+      "id": "s10_7",
+      "x": 10,
+      "y": 7
+    },
+    {
+      "id": "s11_7",
+      "x": 11,
+      "y": 7
+    },
+    {
+      "id": "s12_7",
+      "x": 12,
+      "y": 7
+    },
+    {
+      "id": "s13_7",
+      "x": 13,
+      "y": 7
+    },
+    {
+      "id": "s14_7",
+      "x": 14,
+      "y": 7
+    },
+    {
+      "id": "x14_8",
+      "x": 14,
+      "y": 8
+    },
+    {
+      "id": "x14_9",
+      "x": 14,
+      "y": 9
+    },
+    {
+      "id": "s14_10",
+      "x": 14,
+      "y": 10
+    },
+    {
+      "id": "s15_10",
+      "x": 15,
+      "y": 10
+    },
+    {
+      "id": "s16_10",
+      "x": 16,
+      "y": 10
+    },
+    {
+      "id": "r2_9",
+      "x": 2,
+      "y": 9
+    },
+    {
+      "id": "r3_9",
+      "x": 3,
+      "y": 9
+    },
+    {
+      "id": "r4_9",
+      "x": 4,
+      "y": 9
+    },
+    {
+      "id": "r5_9",
+      "x": 5,
+      "y": 9
+    },
+    {
+      "id": "r6_9",
+      "x": 6,
+      "y": 9
+    },
+    {
+      "id": "r7_9",
+      "x": 7,
+      "y": 9
+    },
+    {
+      "id": "r8_9",
+      "x": 8,
+      "y": 9
+    },
+    {
+      "id": "r9_9",
+      "x": 9,
+      "y": 9
+    },
+    {
+      "id": "r10_9",
+      "x": 10,
+      "y": 9
+    },
+    {
+      "id": "r11_9",
+      "x": 11,
+      "y": 9
+    },
+    {
+      "id": "r12_9",
+      "x": 12,
+      "y": 9
+    },
+    {
+      "id": "r13_9",
+      "x": 13,
+      "y": 9
+    },
+    {
+      "id": "r15_9",
+      "x": 15,
+      "y": 9
+    },
+    {
+      "id": "r16_9",
+      "x": 16,
+      "y": 9
+    },
+    {
+      "id": "r17_9",
+      "x": 17,
+      "y": 9
+    },
+    {
+      "id": "k18_9",
+      "x": 18,
+      "y": 9
+    },
+    {
+      "id": "r19_9",
+      "x": 19,
+      "y": 9
+    },
+    {
+      "id": "r20_9",
+      "x": 20,
+      "y": 9
+    },
+    {
+      "id": "r21_9",
+      "x": 21,
+      "y": 9
+    },
+    {
+      "id": "r22_9",
+      "x": 22,
+      "y": 9
+    },
+    {
+      "id": "r23_9",
+      "x": 23,
+      "y": 9
+    },
+    {
+      "id": "b21_3",
+      "x": 21,
+      "y": 3
+    },
+    {
+      "id": "b20_3",
+      "x": 20,
+      "y": 3
+    },
+    {
+      "id": "b19_3",
+      "x": 19,
+      "y": 3
+    },
+    {
+      "id": "b18_3",
+      "x": 18,
+      "y": 3
+    },
+    {
+      "id": "b17_3",
+      "x": 17,
+      "y": 3
+    },
+    {
+      "id": "b16_3",
+      "x": 16,
+      "y": 3
+    },
+    {
+      "id": "b15_3",
+      "x": 15,
+      "y": 3
+    },
+    {
+      "id": "b14_3",
+      "x": 14,
+      "y": 3
+    },
+    {
+      "id": "b13_3",
+      "x": 13,
+      "y": 3
+    },
+    {
+      "id": "b13_4",
+      "x": 13,
+      "y": 4
+    },
+    {
+      "id": "b13_5",
+      "x": 13,
+      "y": 5
+    },
+    {
+      "id": "b14_5",
+      "x": 14,
+      "y": 5
+    },
+    {
+      "id": "b15_5",
+      "x": 15,
+      "y": 5
+    },
+    {
+      "id": "b16_5",
+      "x": 16,
+      "y": 5
+    },
+    {
+      "id": "b17_5",
+      "x": 17,
+      "y": 5
+    },
+    {
+      "id": "b18_5",
+      "x": 18,
+      "y": 5
+    },
+    {
+      "id": "b18_6",
+      "x": 18,
+      "y": 6
+    },
+    {
+      "id": "b18_7",
+      "x": 18,
+      "y": 7
+    },
+    {
+      "id": "k18_8",
+      "x": 18,
+      "y": 8
+    },
+    {
+      "id": "b18_10",
+      "x": 18,
+      "y": 10
+    },
+    {
+      "id": "b18_11",
+      "x": 18,
+      "y": 11
+    },
+    {
+      "id": "b18_12",
+      "x": 18,
+      "y": 12
+    },
+    {
+      "id": "b14_6",
+      "x": 14,
+      "y": 6
+    },
+    {
+      "id": "b15_6",
+      "x": 15,
+      "y": 6
+    },
+    {
+      "id": "b16_6",
+      "x": 16,
+      "y": 6
+    }
+  ],
+  "edges": [
+    {
+      "chain": [
+        "s4_7",
+        "s5_7",
+        "s6_7",
+        "s7_7",
+        "s8_7",
+        "s9_7",
+        "s10_7",
+        "s11_7",
+        "s12_7",
+        "s13_7",
+        "s14_7",
+        "x14_8",
+        "x14_9",
+        "s14_10",
+        "s15_10",
+        "s16_10"
+      ],
+      "modes": [
+        "foot"
+      ]
+    },
+    {
+      "chain": [
+        "r2_9",
+        "r3_9",
+        "r4_9",
+        "r5_9",
+        "r6_9",
+        "r7_9",
+        "r8_9",
+        "r9_9",
+        "r10_9",
+        "r11_9",
+        "r12_9",
+        "r13_9"
+      ],
+      "modes": [
+        "car"
+      ],
+      "oneWay": true
+    },
+    {
+      "chain": [
+        "r13_9",
+        "x14_9"
+      ],
+      "modes": [
+        "car"
+      ],
+      "oneWay": true,
+      "signal": "traffic_light"
+    },
+    {
+      "chain": [
+        "x14_9",
+        "r15_9",
+        "r16_9",
+        "r17_9",
+        "k18_9",
+        "r19_9",
+        "r20_9",
+        "r21_9",
+        "r22_9",
+        "r23_9"
+      ],
+      "modes": [
+        "car"
+      ],
+      "oneWay": true
+    },
+    {
+      "chain": [
+        "b21_3",
+        "b20_3",
+        "b19_3",
+        "b18_3",
+        "b17_3",
+        "b16_3",
+        "b15_3",
+        "b14_3",
+        "b13_3",
+        "b13_4",
+        "b13_5",
+        "b14_5",
+        "b15_5",
+        "b16_5",
+        "b17_5",
+        "b18_5",
+        "b18_6",
+        "b18_7",
+        "k18_8",
+        "k18_9",
+        "b18_10",
+        "b18_11",
+        "b18_12"
+      ],
+      "modes": [
+        "bike"
+      ]
+    },
+    {
+      "chain": [
+        "b14_5",
+        "b14_6",
+        "b15_6",
+        "b16_6",
+        "b16_5"
+      ],
+      "modes": [
+        "bike"
+      ]
+    }
+  ],
+  "landmarks": [
+    {
+      "id": "crossing",
+      "node": "x14_9",
+      "label": "the crossing"
+    },
+    {
+      "id": "bike_crossing",
+      "node": "k18_9",
+      "label": "the bike crossing"
+    }
+  ],
+  "actors": [
+    {
+      "id": "maya",
+      "kind": "pedestrian",
+      "label": "Maya",
+      "start": "s4_7",
+      "destination": "s16_10"
+    },
+    {
+      "id": "taxi",
+      "kind": "car",
+      "label": "the taxi",
+      "start": "r2_9",
+      "destination": "r23_9"
+    },
+    {
+      "id": "cyclist",
+      "kind": "cyclist",
+      "label": "the cyclist",
+      "start": "b21_3",
+      "destination": "b18_12"
+    }
+  ],
+  "protagonist": "maya",
+  "objects": [
+    {
+      "id": "traffic_light",
+      "kind": "traffic_light",
+      "label": "Traffic light",
+      "tile": {
+        "x": 13,
+        "y": 10
+      },
+      "cycle": {
+        "period": 8,
+        "greenTicks": 5,
+        "offset": 0
+      },
+      "modifications": [
+        {
+          "id": "long_red",
+          "label": "Long red",
+          "description": "Red from t=12 to t=14: the taxi waits at the crossing.",
+          "cycle": {
+            "period": 8,
+            "greenTicks": 5,
+            "offset": 1
+          }
+        }
+      ]
+    },
+    {
+      "id": "crate",
+      "kind": "obstacle",
+      "appearance": "crate",
+      "label": "Delivery crate",
+      "tile": {
+        "x": 12,
+        "y": 6
+      },
+      "modifications": [
+        {
+          "id": "on_the_loop",
+          "label": "Drop it on the park loop",
+          "description": "The cyclist rides around it (+2 seconds).",
+          "tile": {
+            "x": 15,
+            "y": 5
+          }
+        },
+        {
+          "id": "at_the_gate",
+          "label": "Drop it at the park gate",
+          "description": "Blocks the only way out of the loop.",
+          "tile": {
+            "x": 13,
+            "y": 4
+          }
+        }
+      ]
+    },
+    {
+      "id": "barrier",
+      "kind": "obstacle",
+      "appearance": "barrier",
+      "label": "Road barrier",
+      "tile": {
+        "x": 3,
+        "y": 10
+      },
+      "modifications": [
+        {
+          "id": "on_the_road",
+          "label": "Close Main Street",
+          "description": "Put the barrier across the taxi's lane.",
+          "tile": {
+            "x": 6,
+            "y": 9
+          }
+        },
+        {
+          "id": "on_the_sidewalk",
+          "label": "Block Maya's sidewalk",
+          "description": "There is no other way to the cafe.",
+          "tile": {
+            "x": 11,
+            "y": 7
+          }
+        }
+      ]
+    }
+  ]
+}

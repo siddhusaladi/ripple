@@ -321,3 +321,24 @@ describe("TimelineController with several changes allowed", () => {
     expect(tl.selections).toEqual([TRASH]);
   });
 });
+
+describe("heading (which way sprites face)", () => {
+  it("cars face east on Main Street; the Wednesday van faces south, even while waiting", async () => {
+    const { PUZZLE_003 } = await import("../../src/puzzles");
+    const tl = new TimelineController(PUZZLE_003);
+    expect(tl.heading("taxi")).toEqual({ dx: 1, dy: 0 });
+    expect(tl.heading("van")).toEqual({ dx: 0, dy: 1 });
+    tl.play();
+    tl.seek(7); // the van is waiting at its red light
+    expect(tl.actorPose("van").waiting).toBe(true);
+    expect(tl.heading("van")).toEqual({ dx: 0, dy: 1 });
+  });
+
+  it("a pedestrian walking west faces west", async () => {
+    const { PUZZLE_003 } = await import("../../src/puzzles");
+    const tl = new TimelineController(PUZZLE_003);
+    tl.play();
+    tl.seek(6); // Rosa on the sidewalk heading west
+    expect(tl.heading("rosa")).toEqual({ dx: -1, dy: 0 });
+  });
+});
