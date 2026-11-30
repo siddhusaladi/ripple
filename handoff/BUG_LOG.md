@@ -243,3 +243,21 @@ debugging story. If a better one comes up, record it in full.
 - **Verification:** the same seed: 0 problems. Seeds 1–8 at 1440×900,
   1280×720, 1024×768, 820×1180, 390×844 and 844×390 (120–150 actions × 5 days
   each, about 3,600 actions): 0 problems.
+
+## B11 Hovering a map object made its outline blink hard (UI) — fixed
+
+- **Reported/related:** Akshay's "it spazzes when I hover". After B7 the page
+  layout was steady, so the map itself was checked in real Chrome with zoomed
+  captures a fraction of a second apart while resting the mouse on the trash
+  can: the outline turned white and kept blinking from full to nearly
+  invisible every 0.6 s. The target squares pulsed on a different 0.8 s rhythm.
+- **Cause:** each outline had its own alpha tween (1 → 0.25, 600 ms, yoyo),
+  meant to invite clicks at rest, and it kept running under the cursor and
+  when selected.
+- **Fix:** one shared slow pulse (1.4 s, alpha 0.45–0.95) computed per frame
+  from the scene clock for every outline and target square (visual only);
+  hovered or selected outlines and hovered squares stay steady at full
+  alpha. Clue signs stop pulsing under the cursor.
+- **Verification:** the same three captures now show a steady white outline;
+  no console errors; DOM hover check 0, map hover check clean, layout check
+  stable, smoke PASSED, `npm test` 145/145.

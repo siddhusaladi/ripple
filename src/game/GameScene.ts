@@ -95,7 +95,6 @@ export class GameScene extends Phaser.Scene {
       const frame = OBJECT_FRAMES[obj.kind === "obstacle" ? obj.appearance : obj.kind] ?? 0;
       const highlight = this.add.rectangle(0, 0, TILE + 2, TILE + 2).setStrokeStyle(1, 0xffe066).setDepth(5);
       this.highlights.set(obj.id, highlight);
-      this.tweens.add({ targets: highlight, alpha: { from: 1, to: 0.25 }, duration: 600, yoyo: true, repeat: -1 });
 
       const sprite = this.add.image(0, 0, SHEET_KEY, frame).setDepth(6).setInteractive({ useHandCursor: true });
       sprite.on("pointerdown", () => this.hooks.onObjectClicked(obj.id));
@@ -117,7 +116,6 @@ export class GameScene extends Phaser.Scene {
             if (!pointer.wasTouch) this.hooks.onObjectHover(obj.id);
           });
           rect.on("pointerout", () => this.hooks.onObjectHover(null));
-          this.tweens.add({ targets: rect, alpha: { from: 1, to: 0.45 }, duration: 800, yoyo: true, repeat: -1 });
           this.spots.push({ objectId: obj.id, modId: mod.id, tile: mod.tile, rect });
         }
       }
@@ -225,6 +223,9 @@ export class GameScene extends Phaser.Scene {
 
   private refresh(): void {
     const tl = this.timeline;
+    // One slow pulse shared by every outline and target square, so they breathe in sync.
+    // Visual only (frame clock); never affects the simulation.
+    const pulse = 0.7 + 0.25 * Math.sin((this.time.now / 1400) * Math.PI * 2);
 
     for (const obj of tl.puzzle.objects) {
       const tile = tl.objectTile(obj.id);
@@ -233,6 +234,9 @@ export class GameScene extends Phaser.Scene {
       const highlight = this.highlights.get(obj.id)!;
       highlight.setPosition(center(tile.x), center(tile.y));
       highlight.setVisible(tl.canEdit || selected);
+      // Steady when hovered or chosen (a blinking outline under the cursor looked glitchy, B11);
+      // otherwise the shared slow pulse that says "you can change this".
+      highlight.setAlpha(selected || this.hovered === obj.id ? 1 : pulse);
       highlight.setStrokeStyle(selected ? 2 : 1, selected ? 0x4cd964 : this.hovered === obj.id ? 0xffffff : 0xffe066);
       if (obj.kind === "traffic_light" && this.signalLamp) {
         this.signalLamp.setFillStyle(tl.signalGreen(obj.id) ? 0x2ecc71 : 0xff3b30);
@@ -246,6 +250,7 @@ export class GameScene extends Phaser.Scene {
       const occupied = at.x === spot.tile.x && at.y === spot.tile.y;
       spot.rect.setVisible(tl.canEdit && !occupied);
       spot.rect.setFillStyle(0xffe066, this.hovered === spot.objectId ? 0.32 : 0.16);
+      spot.rect.setAlpha(this.hovered === spot.objectId ? 1 : pulse);
     }
 
     for (const [id, sprite] of this.actorSprites) {

@@ -202,6 +202,7 @@ header h1 { margin: 0; font-size: 26px; letter-spacing: 6px; color: var(--accent
   border: 2px solid #16181d; box-shadow: 0 0 0 2px rgba(255, 224, 102, 0.35); animation: clue-pulse 1.8s ease-in-out infinite;
 }
 @keyframes clue-pulse { 50% { box-shadow: 0 0 0 5px rgba(255, 224, 102, 0.1); } }
+.clue:hover, .clue:focus-visible { animation: none; } /* steady under the cursor */
 .clue-note {
   position: absolute; left: 50%; bottom: calc(100% + 6px); transform: translateX(-50%); width: max-content;
   max-width: min(22em, 70cqw); white-space: normal; text-align: left; font-weight: normal;
