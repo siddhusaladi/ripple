@@ -62,12 +62,12 @@ Status: ✅ done and evidenced · 🟡 partial · ❌ missing
 
 | Slide | Ready? | Source material |
 |---|---|---|
-| 1 What we built: names, **both UT EIDs**, repo URL, commit SHA, audience, demo | 🟡 | EIDs missing (`docs/proposal-feedback.md` TODO); screenshots in `docs/evidence/screenshots/` |
-| 2 Contributions: starting code, libraries + versions, own components, agent role, each student's work, fail→pass check | 🟡 | `docs/external-sources.md`, `docs/start-comparison.md`, `OWNERSHIP.md`. Akshay's part missing |
-| 3 Decision 1 | 🟡 | `DECISIONS.md` |
-| 4 Decision 2 | 🟡 | `DECISIONS.md` |
-| 5 Debugging story | 🟡 | `BUG_LOG.md` B3 |
-| 6 Limitations | ✅ | README, D4 |
+| 1 What we built: names, **both UT EIDs**, repo URL, commit SHA, audience, demo | 🟡 | EIDs missing (`docs/proposal-feedback.md`); screenshots `docs/evidence/screenshots/` (5: laptop plan view, 6: phone) |
+| 2 Contributions: starting code, libraries + versions, own components, agent role, each student's work, fail→pass check | 🟡 | `docs/external-sources.md`, `docs/start-comparison.md`, `OWNERSHIP.md`. Students must review first (NEXT_TASKS T1/T2) |
+| 3 Decision 1 | 🟡 | D4 or D5 (measured) in `DECISIONS.md` |
+| 4 Decision 2 | 🟡 | D10 (plan view, agreement test) or D9; D11 for layout |
+| 5 Debugging story | 🟡 | **B4** (`BUG_LOG.md`, `docs/evidence/b4-*`); B3 as backup |
+| 6 Limitations | ✅ | README §Known limitations, D4 |
 
 ## Proposal feedback (instructor's six points)
 

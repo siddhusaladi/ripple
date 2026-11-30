@@ -212,3 +212,20 @@ they own and can defend. Candidates are marked ★.
   engine. Friday: 105 combinations, 12 perfect, none of the 22 single changes
   above one star (`tests/game/campaign.test.ts`).
 - **Approval:** agent-made under Akshay's request; Akshay to review.
+
+## D11 Playback under the map; fit the screen; pin the map on phones — made (session 7)
+
+- **Problem:** Play lived at the bottom of a long panel (off screen at
+  1280×720), and phones scrolled sideways (page 523 px wide at 390 px).
+- **Selected:** playback controls in a bar directly under the map; on wide
+  screens the map is capped by the viewport height (same aspect, via a
+  `--ratio` CSS variable) and the panel scrolls on its own; on portrait
+  phones/tablets the map and playback bar stay pinned at the top while the
+  options scroll; short landscape screens go side by side; overlay text
+  shrinks on small maps (container queries).
+- **Alternatives:** keep one long page and scroll (Play keeps disappearing);
+  a separate mobile UI (twice the code, two days before the deadline).
+- **Evidence:** Playwright measurements before/after at five viewports (see
+  SESSION_LOG session 7) and `docs/evidence/screenshots/5-*.png`, `6-*.png`.
+  Layout only: tests unchanged at 145/145; smoke test passes.
+- **Code:** `index.html`, `src/ui/style.css`, `src/ui/controls.ts`, `src/main.ts` (`ba82214`).

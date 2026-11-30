@@ -22,7 +22,7 @@ Repository: https://github.com/siddhusaladi/ripple
 
 ```bash
 npm ci                    # install exact dependency versions
-npm run dev               # dev server at http://localhost:5173
+npm run dev               # dev server at http://localhost:5173 (npm run dev -- --host: open it from a phone)
 npm run build             # typecheck + production build into dist/
 npm test                  # full headless test suite (Vitest, Node environment)
 npm run demo:headless     # run all four scenarios in Node and print the event logs
@@ -133,7 +133,8 @@ handoff/          spec, current state, next tasks, decisions, bugs, ownership, s
   consistency, not correctness. They passed even with core rules
   deliberately broken; correctness rests on the hand-derived scenario tests
   (`handoff/DECISIONS.md` D4).
-- Layout has been checked at 1400 × 683 and 1512 × 690 viewports only.
+- Layout checked with emulated viewports (1440×900, 1280×720, 820×1180,
+  390×844, 844×390), not yet on a real phone.
 
 ## Resuming development (new developer or new Claude Code session)
 

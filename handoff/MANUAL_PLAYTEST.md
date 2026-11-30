@@ -22,7 +22,7 @@ Expected values come from README §Puzzle 001 / `docs/puzzle-spec.md`.
 | 8 | Repeat any scenario twice | Identical result and ticks both times | | |
 | 9 | Check the explanation text and event log after each run | Text matches what you saw on screen | | |
 | 10 | Watch the console throughout | No errors | | |
-| 11 | Resize the window to ~1280 and ~1024 wide | Layout is still usable (only 1400×860 has been checked so far) | | |
+| 11 | Resize the window to ~1280 and ~1024 wide | Map, playback bar and panel all on screen; panel scrolls on its own | | |
 
 | 12 | Choose an object with its **button**, then press Space (B4) | Replay starts with the edit still selected | | |
 | 13 | During a trash-can or crate replay, look for cyan figures | A cyan ghost walks the original route where the replay differs; after t=12 a red ghost Maya lies in the crossing | | |
@@ -41,6 +41,11 @@ Expected values come from README §Puzzle 001 / `docs/puzzle-spec.md`.
 | 24 | Hover each light option | The strip previews that option; the ▲ marks when each car first tries to cross | | |
 | 25 | Click the ? signs | Each shows a clue that helps reasoning | | |
 | 26 | Friday: solve it on paper first, then replay once | ★★★ and 🧠 if the reasoning was right | | |
+
+| 27 | Phone, portrait (`npm run dev -- --host`, open the Network URL) | Map and playback bar stay at the top while options scroll; no sideways scroll | | |
+| 28 | Phone, landscape | Map and panel side by side; Play reachable | | |
+| 29 | Phone: finish a run | Banner and stars readable on the map; result at the top of the panel | | |
+| 30 | Phone: tap chips, a "?" sign, and drag the timeline | All respond to touch | | |
 
 Anything that fails: log it in `BUG_LOG.md` (symptom, reproduction, then
 investigation).

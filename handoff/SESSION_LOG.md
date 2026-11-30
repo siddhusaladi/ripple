@@ -151,3 +151,29 @@ badge. Docs commit: campaign-spec additions, D10, README, handoff.
 count matched on the first run; one unlocking expectation updated because a
 fifth day now exists). Smoke test PASSED. Friday solved in Chrome with
 A +6 s / B +6 s on the first replay: ★★★ and 🧠, no console errors.
+
+## Session 7 — 2026-11-29/30 — Akshay (Claude Code, Opus 5.5)
+
+**Request (Akshay):** "Clean up the UI... frequent commits... then optimize
+for mobile view." Later: play it; write a proper handoff.
+
+**Measured first** (Playwright, five viewports): at 1280×720 Play was off
+screen (y=760); at 390×844 the page was 523 px wide (sideways scroll); the
+plan badges drew on top of the intro card; the intro overflowed a phone-sized
+map; light dials wrapped; every option repeated "Unchanged.".
+
+**Work:** `ba82214` playback bar under the map, fit-to-screen layout with an
+independently scrolling panel, intro modal, panel cleanup, portrait-phone
+layout with the map pinned on top, short-landscape side-by-side layout,
+compact overlay text and initials in badges on small maps, clue notes that stay
+inside the map, larger touch targets; style.css rewritten as one file;
+smoke test closes the intro with Escape. Docs commit: this handoff, D11,
+two evidence screenshots.
+
+**Tests:** `npm test` 145/145; build OK; smoke test PASSED; after the change
+the five viewports show no sideways scroll and Play on screen (1280×720:
+y=544; 390×844: y=291).
+
+**Process note:** the first commit attempt was skipped because the smoke test
+failed (the new intro modal covered the page); fixed the script, then
+committed. The connection dropped once; nothing was lost.
