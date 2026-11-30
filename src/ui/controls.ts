@@ -4,8 +4,12 @@ import type { TimelineController } from "../game/TimelineController";
 import { explainRun } from "../simulation/report";
 import type { Intervention, SimEvent } from "../simulation/types";
 
+export type ControlCommand = "select" | "deselect" | "rewind" | "reset" | "seek";
+
 export interface ControlsHooks {
   onObjectHover(objectId: string | null): void;
+  /** A player command that the page may want to react to (sound, clearing speech bubbles). */
+  onCommand?(command: ControlCommand): void;
 }
 
 interface Attempt {
@@ -77,8 +81,8 @@ export class Controls {
     }
 
     this.el.play!.addEventListener("click", () => this.command(() => this.playPause()));
-    this.el.rewind!.addEventListener("click", () => this.command(() => tl.rewind()));
-    this.el.reset!.addEventListener("click", () => this.command(() => tl.reset()));
+    this.el.rewind!.addEventListener("click", () => this.command(() => this.rewind()));
+    this.el.reset!.addEventListener("click", () => this.command(() => this.reset()));
     this.el.speed!.addEventListener("click", () => {
       tl.ticksPerSecond = tl.ticksPerSecond === 2 ? 5 : 2;
       this.el.speed!.textContent = tl.ticksPerSecond === 2 ? "1×" : "2.5×";
@@ -87,7 +91,10 @@ export class Controls {
     const track = this.el.track!;
     const seekTo = (clientX: number): void => {
       const box = track.getBoundingClientRect();
-      this.command(() => tl.seek(((clientX - box.left) / Math.max(box.width, 1)) * tl.result.endTick));
+      this.command(() => {
+        tl.seek(((clientX - box.left) / Math.max(box.width, 1)) * tl.result.endTick);
+        this.hooks.onCommand?.("seek");
+      });
     };
     track.addEventListener("pointerdown", (e) => {
       if (!tl.canSeek) return;
@@ -106,10 +113,13 @@ export class Controls {
         e.preventDefault();
         if (!e.repeat) this.command(() => this.playPause());
       } else if (e.key === "r" || e.key === "R") {
-        this.command(() => tl.rewind());
+        this.command(() => this.rewind());
       } else if ((e.key === "ArrowLeft" || e.key === "ArrowRight") && tl.canSeek) {
         e.preventDefault();
-        this.command(() => tl.step(e.key === "ArrowRight" ? 1 : -1));
+        this.command(() => {
+          tl.step(e.key === "ArrowRight" ? 1 : -1);
+          this.hooks.onCommand?.("seek");
+        });
       }
     });
     this.render();
@@ -134,6 +144,18 @@ export class Controls {
   private toggle(intervention: Intervention): void {
     if (!this.tl.canEdit) return; // edits only at tick 0 or after a run; buttons are disabled meanwhile
     this.tl.select(intervention);
+    this.hooks.onCommand?.(this.tl.selected?.objectId === intervention.objectId ? "select" : "deselect");
+  }
+
+  private rewind(): void {
+    if (this.tl.phase === "ready") return;
+    this.tl.rewind();
+    this.hooks.onCommand?.("rewind");
+  }
+
+  private reset(): void {
+    this.tl.reset();
+    this.hooks.onCommand?.("reset");
   }
 
   private playPause(): void {

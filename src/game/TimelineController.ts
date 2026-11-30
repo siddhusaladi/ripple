@@ -36,6 +36,8 @@ export interface ActorPose {
 }
 
 export const DEFAULT_TICKS_PER_SECOND = 2;
+/** Playback speed near dramatic moments (see timeScale). */
+export const SLOW_MOTION = 0.3;
 
 export class TimelineController {
   readonly baseline: SimulationResult;
@@ -150,6 +152,33 @@ export class TimelineController {
   step(direction: 1 | -1): void {
     const from = direction > 0 ? Math.floor(this.head) : Math.ceil(this.head);
     this.seek(from + direction);
+  }
+
+  /** Events with after < tick <= upTo, in emission order. Used to fire sounds/effects once per event. */
+  eventsBetween(after: number, upTo: number): SimEvent[] {
+    return this.current.events.filter((e) => e.tick > after && e.tick <= upTo);
+  }
+
+  /**
+   * Playback speed multiplier for dramatic pacing: slow motion just before a collision and
+   * before the protagonist reaches a landmark (the moment of truth, in successful runs too, so it
+   * gives nothing away). Applied by the renderer to frame time; never changes what happens.
+   */
+  timeScale(): number {
+    for (const t of this.dramaTicks()) if (this.head > t - 1.25 && this.head < t + 0.1) return SLOW_MOTION;
+    return 1;
+  }
+
+  private dramaCache: { result: SimulationResult; ticks: number[] } | null = null;
+
+  private dramaTicks(): number[] {
+    if (this.dramaCache?.result !== this.current) {
+      const ticks = this.current.events
+        .filter((e) => e.type === "collision" || (e.type === "entered_landmark" && e.actorId === this.puzzle.protagonist))
+        .map((e) => e.tick);
+      this.dramaCache = { result: this.current, ticks: [...new Set(ticks)] };
+    }
+    return this.dramaCache.ticks;
   }
 
   /** Advances the playhead by real elapsed time. Purely visual pacing. */

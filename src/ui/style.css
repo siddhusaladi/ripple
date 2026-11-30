@@ -73,3 +73,23 @@ footer { padding: 4px 20px 16px; color: var(--muted); font-size: 12px; }
 }
 .banner.success { color: var(--good); }
 .banner.failure { color: var(--bad); }
+
+/* Session 5: speech bubbles, clock, header buttons. */
+header .spacer { flex: 1; }
+.header-button { font-size: 13px; padding: 4px 10px; }
+.clock {
+  position: absolute; top: 2.5%; right: 2%; white-space: nowrap;
+  font-size: max(11px, 1.6cqw); font-weight: bold; letter-spacing: 0.06em;
+  color: #fff7d6; background: rgba(14, 18, 24, 0.8); padding: 0.15em 0.6em; border-radius: 4px;
+}
+.bubble {
+  position: absolute; transform: translate(-50%, calc(-100% - 0.3em)); white-space: nowrap;
+  font-size: max(10px, 1.3cqw); line-height: 1.2; color: #16181d; background: #fffdf4;
+  padding: 0.3em 0.6em; border-radius: 0.7em; box-shadow: 0 2px 0 rgba(0, 0, 0, 0.35);
+  animation: bubble-pop 0.18s ease-out;
+}
+.bubble::after {
+  content: ""; position: absolute; left: 50%; bottom: -0.45em; margin-left: -0.35em;
+  border: 0.35em solid transparent; border-top-color: #fffdf4; border-bottom: 0;
+}
+@keyframes bubble-pop { from { transform: translate(-50%, calc(-100% - 0.3em)) scale(0.6); opacity: 0; } }

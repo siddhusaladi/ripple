@@ -2,7 +2,7 @@
 // Positions, statuses, signal colors, and object placement all come from the controller,
 // which in turn reads precomputed simulation snapshots.
 import Phaser from "phaser";
-import type { ActorKind } from "../simulation/types";
+import type { ActorKind, SimEvent } from "../simulation/types";
 import type { ActorPose, TimelineController } from "./TimelineController";
 import {
   ACTOR_FRAMES,
@@ -23,6 +23,13 @@ export interface SceneHooks {
   onObjectHover(objectId: string | null): void;
   /** Called once per frame after the playhead advances, so the DOM UI can refresh. */
   onFrame(): void;
+  /**
+   * Events the playhead just reached during playback (each fires once; scrubbing fires none).
+   * `starting` is true on the first frame of a run, with the tick-0 setup events.
+   */
+  onEvents(events: readonly SimEvent[], starting: boolean): void;
+  /** The playhead entered a new whole tick during playback. */
+  onTick(): void;
 }
 
 const center = (tileCoord: number): number => tileCoord * TILE + TILE / 2;
@@ -41,6 +48,8 @@ export class GameScene extends Phaser.Scene {
   private signalLamp: Phaser.GameObjects.Arc | null = null;
   private crashMarker: Phaser.GameObjects.Text | null = null;
   private hovered: string | null = null;
+  private sparks: Phaser.GameObjects.Particles.ParticleEmitter | null = null;
+  private confetti: Phaser.GameObjects.Particles.ParticleEmitter | null = null;
 
   constructor(
     private readonly timeline: TimelineController,
@@ -84,6 +93,22 @@ export class GameScene extends Phaser.Scene {
       this.ghostSprites.set(actor.id, this.makeActor(actor.kind, true));
     }
 
+    // Particle bursts (visual only): a 2x2 white pixel texture, tinted per emitter.
+    const px = this.add.graphics();
+    px.fillStyle(0xffffff).fillRect(0, 0, 2, 2).generateTexture("px", 2, 2).destroy();
+    this.sparks = this.add
+      .particles(0, 0, "px", {
+        speed: { min: 25, max: 110 }, lifespan: 650, scale: { start: 1.3, end: 0 }, gravityY: 140,
+        tint: [0xffffff, 0xffd166, 0xff6b4a, 0x9aa5b1], emitting: false,
+      })
+      .setDepth(30);
+    this.confetti = this.add
+      .particles(0, 0, "px", {
+        speed: { min: 40, max: 130 }, angle: { min: 200, max: 340 }, lifespan: 1100, scale: { start: 1.4, end: 0.4 },
+        gravityY: 160, rotate: { min: 0, max: 360 }, tint: [0x4cd964, 0xffe066, 0x6fd6ff, 0xff7ab6, 0xffffff], emitting: false,
+      })
+      .setDepth(30);
+
     this.crashMarker = this.add
       .text(0, 0, "!", { fontFamily: "monospace", fontSize: "12px", color: "#ff3b3b", stroke: "#000", strokeThickness: 3 })
       .setOrigin(0.5)
@@ -94,9 +119,40 @@ export class GameScene extends Phaser.Scene {
   }
 
   override update(_time: number, delta: number): void {
-    this.timeline.update(delta);
+    const tl = this.timeline;
+    const wasPlaying = tl.phase === "playing";
+    const starting = wasPlaying && tl.playhead === 0;
+    const fromTick = tl.tick;
+    // Slow motion near the moment of truth: frame time is scaled, the result is untouched (D5).
+    tl.update(delta * tl.timeScale());
+    if (wasPlaying) {
+      const events = tl.eventsBetween(starting ? -1 : fromTick, tl.tick);
+      if (events.length > 0 || starting) {
+        this.effects(events);
+        this.hooks.onEvents(events, starting);
+      }
+      if (tl.tick > fromTick) this.hooks.onTick();
+    }
     this.refresh();
     this.hooks.onFrame();
+  }
+
+  /** Screen shake, flash, and particles for events the playhead just reached. */
+  private effects(events: readonly SimEvent[]): void {
+    const puzzle = this.timeline.puzzle;
+    const nodeAt = (id: string) => puzzle.nodes.find((n) => n.id === id)!;
+    for (const e of events) {
+      if (e.type === "collision") {
+        const node = nodeAt(e.nodeId);
+        const deadly = events.some((d) => d.type === "died" && d.tick === e.tick);
+        this.cameras.main.shake(deadly ? 340 : 200, deadly ? 0.014 : 0.007);
+        if (deadly) this.cameras.main.flash(180, 255, 70, 60);
+        this.sparks?.explode(deadly ? 30 : 16, center(node.x), center(node.y));
+      } else if (e.type === "arrived" && e.actorId === puzzle.protagonist) {
+        const node = nodeAt(puzzle.actors.find((a) => a.id === e.actorId)!.destination);
+        this.confetti?.explode(40, center(node.x), center(node.y));
+      }
+    }
   }
 
   private refresh(): void {

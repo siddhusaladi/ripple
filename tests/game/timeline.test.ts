@@ -267,3 +267,34 @@ describe("ghost of the original morning", () => {
     }
   });
 });
+
+// Session 5: pacing and cue helpers for sound/effects. Visual only: they read the result.
+describe("TimelineController cues and pacing", () => {
+  it("lists the events in a tick window, for firing sounds and effects once", () => {
+    const tl = new TimelineController(PUZZLE_001);
+    const types = (after: number, upTo: number): string[] => tl.eventsBetween(after, upTo).map((e) => e.type);
+    expect(types(-1, 0)).toEqual(["route_planned", "route_planned", "route_planned"]);
+    expect(types(11, 12)).toEqual(["entered_landmark", "entered_landmark", "collision", "died", "completed"]);
+    expect(types(0, 7)).toEqual([]);
+  });
+
+  it("slows down just before a collision or the protagonist reaching a landmark", () => {
+    const tl = new TimelineController(PUZZLE_001);
+    tl.play();
+    tl.update(5000); // playhead 10
+    expect(tl.timeScale()).toBe(1);
+    tl.update(1000); // 11.0: within 1.25 ticks of the crash at 12
+    expect(tl.timeScale()).toBeLessThan(1);
+  });
+
+  it("slow motion never changes the outcome", () => {
+    for (const i of ALL) {
+      const tl = new TimelineController(PUZZLE_001);
+      tl.select(i);
+      tl.play();
+      for (let n = 0; n < 100_000 && tl.phase === "playing"; n++) tl.update(16 * tl.timeScale());
+      expect(tl.result).toEqual(runSimulation(PUZZLE_001, i));
+      expect(tl.playhead).toBe(tl.result.endTick);
+    }
+  });
+});
