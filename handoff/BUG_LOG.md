@@ -155,3 +155,32 @@ debugging story. If a better one comes up, record it in full.
   `GameScene` drew them on every map regardless of the tile.
 - **Fix:** draw a symbol only where the map character is bike path (`b`)
   (`b9edbe5`). Checked in Chrome on Tuesday and Thursday.
+
+## B7 Panel jumped around when hovering option chips ("it spazzes") (UI) — fixed
+
+- **Reported:** by Akshay while playing (session 7): "when I hover my mouse on
+  something, it spazzes."
+- **Measured:** wrote `scripts/hover_check.py`. It rests the mouse on every
+  button, chip, link and clue sign, on all five days, at 1440×900, 1280×720 and
+  1024×768, and records enter/leave events, element movement, and Chrome
+  layout-shift entries. **62 problems, all option chips:** each hover caused a
+  layout shift (0.002–0.005).
+- **Cause:** hovering a chip previewed its description in the note line under
+  the chips, which was hidden when empty (`display: none`). Showing it pushed
+  everything below down a line; leaving pulled it back. Sweeping the mouse
+  across chips made the panel jump up and down. With always-visible
+  scrollbars (macOS with a mouse attached, Windows) the shift can also toggle
+  the panel's scrollbar, which reflows the chips under the cursor and repeats
+  (a flicker loop). Not reproduced here: this headless Chrome uses overlay
+  scrollbars.
+- **Fix (code, not tests):** the note is always present and exactly one line
+  (ellipsis; full text in its tooltip); the panel reserves its scrollbar gutter
+  (`scrollbar-gutter: stable`). Related: hover previews are mouse-only
+  (`pointerType === "mouse"`; a touch "hover" used to leave a stale "Try:"
+  preview after a tap); Phaser object hover ignores touch; leaving the canvas
+  clears the map highlight (`gameout`); light strips rebuild only when their
+  inputs change (they were rebuilt every tick during playback, making their
+  tooltips blink).
+- **Verification:** `scripts/hover_check.py`: **0 problems** (was 62). A
+  map-hover check of all 28 objects and target spots on the five days: no
+  highlight flicker, no layout shift, no highlight left stuck after leaving.

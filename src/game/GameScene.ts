@@ -88,6 +88,8 @@ export class GameScene extends Phaser.Scene {
     const puzzle = this.timeline.puzzle;
     this.drawMap(puzzle.map);
     this.planGfx = this.add.graphics().setDepth(3);
+    // Leaving the canvas while over an object never fires its pointerout: clear the highlight.
+    this.input.on("gameout", () => this.hooks.onObjectHover(null));
 
     for (const obj of puzzle.objects) {
       const frame = OBJECT_FRAMES[obj.kind === "obstacle" ? obj.appearance : obj.kind] ?? 0;
@@ -97,7 +99,9 @@ export class GameScene extends Phaser.Scene {
 
       const sprite = this.add.image(0, 0, SHEET_KEY, frame).setDepth(6).setInteractive({ useHandCursor: true });
       sprite.on("pointerdown", () => this.hooks.onObjectClicked(obj.id));
-      sprite.on("pointerover", () => this.hooks.onObjectHover(obj.id));
+      sprite.on("pointerover", (pointer: Phaser.Input.Pointer) => {
+        if (!pointer.wasTouch) this.hooks.onObjectHover(obj.id);
+      });
       sprite.on("pointerout", () => this.hooks.onObjectHover(null));
       this.objectSprites.set(obj.id, sprite);
 
@@ -109,7 +113,9 @@ export class GameScene extends Phaser.Scene {
             .setDepth(4)
             .setInteractive({ useHandCursor: true });
           rect.on("pointerdown", () => this.hooks.onSpotClicked(obj.id, mod.id));
-          rect.on("pointerover", () => this.hooks.onObjectHover(obj.id));
+          rect.on("pointerover", (pointer: Phaser.Input.Pointer) => {
+            if (!pointer.wasTouch) this.hooks.onObjectHover(obj.id);
+          });
           rect.on("pointerout", () => this.hooks.onObjectHover(null));
           this.tweens.add({ targets: rect, alpha: { from: 1, to: 0.45 }, duration: 800, yoyo: true, repeat: -1 });
           this.spots.push({ objectId: obj.id, modId: mod.id, tile: mod.tile, rect });

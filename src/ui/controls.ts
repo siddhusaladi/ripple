@@ -157,12 +157,15 @@ export class Controls {
         button.textContent = mod.label;
         button.title = mod.description;
         button.addEventListener("click", () => this.command(() => this.toggle({ objectId: obj.id, modificationId: mod.id })));
-        button.addEventListener("mouseenter", () => {
+        // Hover previews are for mice only: a touch "hover" would stick after the tap.
+        button.addEventListener("pointerenter", (e) => {
+          if (e.pointerType !== "mouse") return;
           this.hooks.onObjectHover(obj.id);
           this.preview = { objectId: obj.id, modificationId: mod.id };
           this.renderOptions();
         });
-        button.addEventListener("mouseleave", () => {
+        button.addEventListener("pointerleave", (e) => {
+          if (e.pointerType !== "mouse") return;
           this.hooks.onObjectHover(null);
           this.preview = null;
           this.renderOptions();
@@ -397,9 +400,16 @@ export class Controls {
       const previewing = this.preview?.objectId === obj.id ? this.preview : null;
       const chosen = previewing ?? tl.selectionFor(obj.id);
       const mod = obj.modifications.find((m) => m.id === chosen?.modificationId);
-      group.note.textContent = mod ? `${previewing && !tl.selectionFor(obj.id) ? "Try: " : ""}${mod.description}` : "";
-      group.note.hidden = !mod;
+      // Always exactly one line (CSS ellipsis), so hovering or choosing never moves the layout.
+      const noteText = mod ? `${previewing && !tl.selectionFor(obj.id) ? "Try: " : ""}${mod.description}` : "";
+      if (group.note.textContent !== noteText) {
+        group.note.textContent = noteText;
+        group.note.title = noteText;
+      }
       if (!group.strip) continue;
+      const stripKey = `${chosen?.modificationId ?? "-"}|${previewing ? "p" : ""}|${stops.map((s) => `${s.signalId}${s.arrives}`).join(",")}`;
+      if (group.strip.dataset.key === stripKey) continue;
+      group.strip.dataset.key = stripKey;
       const others = tl.selections.filter((s) => s.objectId !== obj.id);
       const cycle = cycleOf(puzzle, obj.id, chosen ? [...others, chosen] : others);
       const mine = stops.filter((s) => s.signalId === obj.id);
