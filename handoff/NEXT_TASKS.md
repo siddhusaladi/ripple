@@ -16,7 +16,9 @@ only be done by the students.
 - Read and be able to explain: `src/game/TimelineController.ts` (seek, step,
   ghostPose, timeScale, heading, selections), `src/game/plan.ts` (why it only
   shows intent), `src/game/campaign.ts` (cumulative stars, unlocking, par),
-  `src/ui/controls.ts`, `src/game/GameScene.ts`, BUG_LOG B4–B6.
+  `src/ui/controls.ts`, `src/game/GameScene.ts`, BUG_LOG B4–B12.
+- Before the demo, re-run the browser checks listed in the README (smoke,
+  hover, layout, sweep, playback, fuzz); all passed at `e24cfde`.
 - Accept or change the agent's design choices (B4 Space handling, D8–D11,
   star rules) and record that in `DECISIONS.md`. Update `OWNERSHIP.md` yourself.
 
