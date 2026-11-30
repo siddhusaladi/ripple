@@ -32,7 +32,7 @@ Status: ✅ done and evidenced · 🟡 partial · ❌ missing
 |---|---|---|
 | Decision 1 | 🟡 students choose | Candidates with full records: **D4** (event-chain tests + mutation checks, measured), **D5** (headless simulation + snapshot playback, measured), **D1** (fixed ticks + BFS). All in `DECISIONS.md` |
 | Decision 2 | 🟡 students choose | As above. The students must confirm the decisions are theirs and can defend them |
-| More candidates (session 4–5) | 🟡 | D8 (scrubbing/ghosts read results, never re-simulate), D9 (several changes per run; hand-derived test failed first). D9 needs Siddharth's confirmation |
+| More candidates (sessions 4–6) | 🟡 | D8 (scrubbing/ghosts read results, never re-simulate), D9 (several changes per run; hand-derived test failed first; needs Siddharth's confirmation), **D10 (plan view shows intent, never outcomes; agreement test across every light option)** |
 
 ## D. One genuine debugging story
 

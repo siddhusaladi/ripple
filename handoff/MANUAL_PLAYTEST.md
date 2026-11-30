@@ -37,5 +37,10 @@ Expected values come from README §Puzzle 001 / `docs/puzzle-spec.md`.
 | 21 | Click 💡 Hint three times | Three hints appear one by one | | |
 | 22 | Sounds and speech bubbles during a run; M toggles sound | Audible, readable, not annoying | | |
 
+| 23 | Before replaying, read the plan view (P toggles it) | Routes drawn; badges at crossings match what then happens on screen when nobody waits | | |
+| 24 | Hover each light option | The strip previews that option; the ▲ marks when each car first tries to cross | | |
+| 25 | Click the ? signs | Each shows a clue that helps reasoning | | |
+| 26 | Friday: solve it on paper first, then replay once | ★★★ and 🧠 if the reasoning was right | | |
+
 Anything that fails: log it in `BUG_LOG.md` (symptom, reproduction, then
 investigation).

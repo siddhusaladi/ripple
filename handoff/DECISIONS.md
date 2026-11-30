@@ -186,3 +186,29 @@ they own and can defend. Candidates are marked ★.
 - **Approval:** made under Akshay's free-rein instruction (2026-11-29). This
   changes PROJECT_SPEC "At most one modification per replay", so **Siddharth
   must confirm** (the engine is his component).
+
+## D10 Plan view shows intent, never outcomes — made (session 6)
+
+- **Problem:** with options that explained their own effect ("+2 steps") and
+  few of them, players solved levels by trying each option. Akshay asked for
+  puzzles solved by reasoning, with more combinations.
+- **Selected:** before each replay, show what is fixed at tick 0: everyone's
+  planned route, the time each would reach a crossing point if nobody stopped
+  (route index), and every light's schedule second by second with the tick each
+  car first tries to cross. Never show waits, collisions, or outcomes. Lights
+  became dials (+1..+7 s), so the search space is large but every fact needed
+  is on screen.
+- **Alternatives:** (a) show the predicted outcome of the chosen changes
+  (turns the puzzle into reading a result); (b) show nothing and rely on
+  replays (guessing); (c) text hints only.
+- **Why:** (a) and (b) are the two failure modes. Intent-only facts make every
+  level solvable on paper: the derivations in `docs/campaign-spec.md` use
+  exactly what the plan view shows.
+- **Code:** `src/game/plan.ts`, `src/ui/planLayer.ts`, `src/game/GameScene.ts`
+  (route lines), `src/ui/controls.ts` (strips, chips).
+- **Evidence:** `tests/game/plan.test.ts`, including "every light schedule
+  shown equals the simulation's signal state at every tick, for every option"
+  (all lights in all five puzzles), so the plan view cannot contradict the
+  engine. Friday: 105 combinations, 12 perfect, none of the 22 single changes
+  above one star (`tests/game/campaign.test.ts`).
+- **Approval:** agent-made under Akshay's request; Akshay to review.

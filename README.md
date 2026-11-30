@@ -8,9 +8,9 @@ reaction saves her.
 CS 378 final project: Siddharth Saladi and Akshay Kondala.
 Repository: https://github.com/siddhusaladi/ripple
 
-> **Status:** a four-day campaign ("One week in Ripple Town"): Monday to
-> Thursday, each with a story, three star goals, hints, and saved progress.
-> Thursday allows two changes. Every outcome is computed by a tested headless
+> **Status:** a five-day campaign ("One week in Ripple Town"), Monday to
+> Friday, built for deduction: a plan view, light schedules and clues give the
+> facts, and the player works out the outcome. Stars, hints, saved progress. Every outcome is computed by a tested headless
 > simulation. Details: `handoff/CURRENT_STATE.md`.
 
 ## Requirements
@@ -48,26 +48,31 @@ differs from the headless simulation or the console shows errors.
 1. Open the dev server URL. The week menu lists the days; Monday is open.
    (`?level=N` opens day N directly, e.g. for a demo.)
 2. Press **▶ Watch the morning** to see the accident.
-3. Pick a change: an option button in the panel, an object on the map (click
-   again to cycle its options), or a dim yellow target square where an
-   obstacle can go. Thursday allows two changes.
-4. Press **Replay**. Cyan "ghosts" show where people were in the original
-   morning (red: where someone would have died). Drag the timeline or press
-   ←/→ to step through it.
-5. Earn stars: ★ the hero arrives, ★★ nobody gets hurt, ★★★ the day's last
-   goal. A star unlocks the next day. **💡 Hint** reveals hints one at a time.
-6. **Rewind** keeps your changes; **Reset** removes them. Space plays and
-   pauses (even when a button has focus; Enter presses a focused button),
-   R rewinds, M mutes. Sounds are synthesized in the browser.
+3. **Plan before you replay.** The plan view (toggle with **P**) draws every
+   route and puts a badge where routes cross: when each person or car would
+   get there if nobody stopped (`Maya :12 · car :12`). Each light's strip shows
+   its color every second and a ▲ where each car first tries to cross. Read
+   the **?** signs on the map for clues. Hover an option to preview it.
+4. Pick changes: option chips in the panel (lights are dials, +1..+7 s),
+   objects on the map (click again to cycle), or the dim yellow squares where
+   an obstacle can go. Thursday and Friday allow two changes.
+5. Press **Replay**. Cyan ghosts show the original morning (red: where someone
+   would have died). Drag the timeline or press ←/→ to step through it.
+6. Stars: ★ the hero arrives, ★★ nobody gets hurt, ★★★ the day's last goal.
+   **🧠 Planner**: three stars within the day's par of replays. A star
+   unlocks the next day. **💡 Hint** reveals reasoning steps one at a time.
+7. **Rewind** keeps your changes; **Reset** removes them. Space plays and
+   pauses, R rewinds, P toggles the plan view, M mutes.
 
 ## Days
 
-| Day | Puzzle | Hero | Changes | Twist |
-|---|---|---|---|---|
-| Monday | 001 The Intersection | Maya | 1 | the original puzzle |
-| Tuesday | 002 The Second Car | Leo | 1 | dodge the taxi, meet the van |
-| Wednesday | 003 Fender Bender | Rosa | 1 | a harmless bump prevents a deadly crash |
-| Thursday | 004 Rush Hour | Maya | 2 | saving Maya puts the cyclist in danger |
+| Day | Puzzle | Hero | Changes | Options | Twist |
+|---|---|---|---|---|---|
+| Monday | 001 The Intersection | Maya | 1 | 3 | the original puzzle |
+| Tuesday | 002 The Second Car | Leo | 1 | 9 | dodge the taxi, meet the van; the light dial |
+| Wednesday | 003 Fender Bender | Rosa | 1 | 10 | a harmless bump prevents a deadly crash |
+| Thursday | 004 Rush Hour | Maya | 2 | 5 | saving Maya puts the cyclist in danger |
+| Friday | 005 Double Trouble | Maya + Leo | 2 | 18 (105 pairs) | two crosswalks, two lights, rear-ends |
 
 Derivations: `docs/puzzle-spec.md` (001), `docs/campaign-spec.md` (002–004).
 
@@ -122,7 +127,7 @@ handoff/          spec, current state, next tasks, decisions, bugs, ownership, s
   Puzzle 001 has no such case.
 - The car does not perceive pedestrians, and pedestrians ignore signals
   (this is what makes the accident happen).
-- Four hand-made days; no level editor, no daily rotation. Progress is per
+- Five hand-made days; no level editor, no daily rotation. Progress is per
   browser (localStorage). `?level=N` ignores locks.
 - The tests that compare runs (determinism, browser vs. headless) show
   consistency, not correctness. They passed even with core rules

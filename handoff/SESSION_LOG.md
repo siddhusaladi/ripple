@@ -135,3 +135,19 @@ days played in Chrome by the agent; no console errors.
 
 **Not done:** Friday level (designs tried were either one-change solvable or
 repeats of Thursday; left as a teaser). No student review yet.
+
+## Session 6 — 2026-11-29 — Akshay (Claude Code, Opus 5.5)
+
+**Request (Akshay):** "more based on logical decisions instead of just random
+guessing... leave hints around... a lot more advanced... more combinations."
+
+**Work (pushed):** `012ceda` plan view (routes, crossing-time badges, light
+strips with arrival markers; D10), clue signs, reasoning hints, neutral
+option text, light dials (+1..+7 s) on Tuesday and Wednesday, Friday
+"Double Trouble" (two changes, 105 combinations, 12 perfect), 🧠 Planner
+badge. Docs commit: campaign-spec additions, D10, README, handoff.
+
+**Tests:** `npm test` 145/145 (hand-derived: 39/39 level tests and the 12-of-105
+count matched on the first run; one unlocking expectation updated because a
+fifth day now exists). Smoke test PASSED. Friday solved in Chrome with
+A +6 s / B +6 s on the first replay: ★★★ and 🧠, no console errors.

@@ -86,3 +86,62 @@ map (status other than `arrived`)", and a killed pedestrian has status `dead`,
 so Leo is part of the group. The engine follows the written rule; my
 derivation forgot it. The expectation was corrected to the rule (the test has a
 comment saying so), not to make failing code pass.
+
+---
+
+# Session 6 additions: light dials and Friday
+
+Light options are now **dials**: `+k s` sets the cycle's offset to
+`(default offset + k) mod period`, for k = 1..7. Option text describes the
+action only; the plan view (routes, crossing badges, light strips) gives the
+player the facts to work out the effect.
+
+## Tuesday's dial (default (8,5,0); taxi first tries at 12, van at 14)
+
+The taxi must not enter at 12 (Leo) and must have left the stop line by 13
+(the van arrives there at 13). Green iff `(t + k) mod 8 < 5`.
+
+| k | t=12 | t=13 | taxi enters | result | stars |
+|---|---|---|---|---|---|
+| 1 | R | R | 15 | rear-end at 13 | ★★ |
+| 2 | R | R | 14 | rear-end at 13 | ★★ |
+| 3 | R | G | 13 | van enters at 14 (G); clean | ★★★ |
+| 4–7 | G | – | 12 | Leo killed | 0 |
+
+## Wednesday's dial (default (8,4,0); the van first tries the junction at 6)
+
+The taxi is in the junction at 6. Green iff `(t + k) mod 8 < 4`; k = 2, 3, 4, 5
+are green at 6 → bump (★★); k = 1 → van enters at 7, k = 6 → 10, k = 7 → 9;
+Rosa is killed at 12 (0).
+
+## Puzzle 005 "Double Trouble" (Friday, up to 2 changes)
+
+Leo `s2_7`: crosswalk A `x7_9` at **7** (detour via the plaza: +2 → 9), school
+at 10. Maya `s23_0`: down her path and west, crosswalk B `x17_9` at **15**
+(detour through the garden: +2 → 17), cafe at 18. Taxi `r0_9`: A at 7, corner
+`j11_9` at 11, B's stop line `r16_9` at 16, tries B at 17. Van `v11_0`: corner
+at 9, `r16_9` at 14, tries B at 15. Both lights default (8,5,1): green iff
+`(t+1) mod 8 < 5`, so green at 7 (A) and at 15 and 17 (B).
+
+Original: taxi kills Leo at A (7); van kills Maya at B (15).
+
+Light A (taxi tries at 7), green iff `(t + 1 + k) mod 8 < 5`:
+k = 1–4 green at 7 (Leo killed); **k = 5 → enters 10, k = 6 → 9, k = 7 → 8**.
+The taxi then reaches `r16_9` at `T_A + 9` and tries B at `T_A + 10`.
+
+Light B (van tries at 15): k = 1–4 green at 15 (Maya killed);
+**k = 5 → 18, k = 6 → 17, k = 7 → 16**. The van waits on `r16_9` until it
+leaves at `V_B`. A taxi entering `r16_9` before then rear-ends it.
+
+| Combination | Reasoning | Stars |
+|---|---|---|
+| A k∈{5,6,7} + B k∈{5,6,7} | taxi enters `r16_9` at 19, 18, 17; rear-end only if it arrives before the van leaves: A+7 (17) with B+5 (van leaves 18) | 8 × ★★★, 1 × ★★ |
+| barrier on Leo's sidewalk + B+7 | Leo crosses A at 9 after the taxi (7); taxi enters `r16_9` at 16 as the van leaves at 16 | ★★★ |
+| barrier on Leo's sidewalk + B+6 / B+5 | the van is still waiting at 16 | ★★ (rear-end) |
+| barrier on Maya's sidewalk + A k∈{5,6,7} | Maya crosses B at 17; van crossed at 15; taxi tries B at 18/19/20 (default B), crosses at 18, 19, or 23 after waiting | 3 × ★★★ |
+| barrier on Main Street + B k∈{5,6,7} / barrier on the van's road + A k∈{5,6,7} | one car never leaves | ★★ |
+| any single change | at most one of Leo and Maya is saved | ≤ ★ |
+
+Total: 105 two-change combinations (7×7 + 7×4 + 7×4), exactly **12** perfect.
+`tests/game/campaign.test.ts` enumerates all 105 and checks both counts. The
+39 tick-level tests and the count of 12 matched the derivation on the first run.

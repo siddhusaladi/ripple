@@ -1,14 +1,16 @@
 # Current State
 
-_Updated in session 5 (2026-11-29, Akshay's session, agent working alone under
-his "free rein, make it fun" instruction). Pushed to `origin/main`; see
+_Updated in session 6 (2026-11-29, Akshay). Pushed to `origin/main`; see
 SESSION_LOG for the commit list._
 
 ## Works (verified this session)
 
 - **Campaign "One week in Ripple Town"**: Monday (Puzzle 001, unchanged),
   Tuesday "The Second Car", Wednesday "Fender Bender", Thursday "Rush Hour"
-  (two changes). Week menu (title screen), intro card per day, three cumulative
+  (two changes), Friday "Double Trouble" (two changes, 105 combinations).
+- **Deduction tools (session 6, D10):** plan view (routes + crossing-time
+  badges), light strips with arrival markers and option preview, clue signs,
+  reasoning hints, light dials, 🧠 Planner badge. Week menu (title screen), intro card per day, three cumulative
   star goals, hints, best stars and unlocking saved in localStorage,
   "Next day" button. `?level=N` opens a day directly.
 - **Feel:** synthesized sound (mute with M), crash shake/flash/sparks,
@@ -18,7 +20,7 @@ SESSION_LOG for the commit list._
 - **Interaction:** several options per object (one button each), dim target
   squares on the map for obstacle placements, clicking an object cycles its
   options; up to N changes where a day allows it (D9).
-- `npm test`: **110 passed / 110** (14 original scenario tests unchanged).
+- `npm test`: **145 passed / 145** (14 original scenario tests unchanged).
   `npm run build` passes. `scripts/browser_smoke.py` passes (Monday; it now
   opens `?level=1`).
 - All four days were played by the agent in Chrome: the key outcomes in
@@ -31,7 +33,7 @@ SESSION_LOG for the commit list._
   (NEXT_TASKS T1). `MANUAL_PLAYTEST.md` rows 1–22 are unfilled.
 - **D9 (several changes per replay) changes PROJECT_SPEC and the engine
   (Siddharth's component); Siddharth has not confirmed it.**
-- Friday (fifth day) is only a "coming soon" teaser.
+- Weekend days are only a "coming soon" teaser.
 - Slides, EIDs and email: still open.
 - Layout checked at 1512 × 746 and 1400 × 683 viewports only.
 
