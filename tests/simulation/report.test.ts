@@ -31,4 +31,12 @@ describe("explainRun", () => {
     expect(lines).toContain("The car and Maya collided at t=12.");
     expect(lines.at(-1)).toMatch(/did not survive/);
   });
+
+  it("names everyone in a collision as a sentence (only the first word capitalized)", async () => {
+    const { PUZZLE_002, PUZZLE_004 } = await import("../../src/puzzles");
+    const tuesday = explainRun(PUZZLE_002, runSimulation(PUZZLE_002, null), runSimulation(PUZZLE_002, null));
+    expect(tuesday).toContain("Leo, the taxi and the van collided at t=16.");
+    const thursday = runSimulation(PUZZLE_004, { objectId: "traffic_light", modificationId: "long_red" });
+    expect(explainRun(PUZZLE_004, thursday, runSimulation(PUZZLE_004, null))).toContain("The cyclist and the taxi collided at t=19.");
+  });
 });

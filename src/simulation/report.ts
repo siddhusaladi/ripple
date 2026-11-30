@@ -80,7 +80,7 @@ export function explainRun(puzzle: PuzzleDefinition, result: SimulationResult, b
   }
 
   for (const e of result.events) {
-    if (e.type === "collision") lines.push(`${e.actorIds.map((id) => cap(label(id))).join(" and ")} collided at t=${e.tick}.`);
+    if (e.type === "collision") lines.push(`${cap(listOf(e.actorIds.map(label)))} collided at t=${e.tick}.`);
   }
 
   const hero = cap(label(puzzle.protagonist));
@@ -107,6 +107,11 @@ function waitsByActor(events: readonly SimEvent[]): Map<string, number[]> {
     map.set(e.actorId, [...(map.get(e.actorId) ?? []), e.tick]);
   }
   return map;
+}
+
+/** "a", "a and b", "a, b and c": only the sentence's first word is capitalized by the caller. */
+function listOf(items: readonly string[]): string {
+  return items.length <= 2 ? items.join(" and ") : `${items.slice(0, -1).join(", ")} and ${items[items.length - 1]}`;
 }
 
 function signed(n: number): string {
