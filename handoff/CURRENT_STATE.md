@@ -1,7 +1,7 @@
 # Current State
 
-_Updated at the end of session 7 (2026-11-30, Akshay). Code and docs pushed to
-`origin/main`; the last code commit is `ba82214`. Deadline: **Tuesday,
+_Updated at the end of session 7 (2026-11-30, Akshay), after a bug-hunting pass
+(B7–B12). Everything is pushed to `origin/main`. Deadline: **Tuesday,
 December 1, 2026, 3:00 PM**._
 
 ## Works (verified)
@@ -23,9 +23,16 @@ December 1, 2026, 3:00 PM**._
   scrolling on its own; portrait phones and tablets pin the map and playback
   bar at the top; short landscape screens go side by side; compact overlay
   text on small maps. Screenshots: `docs/evidence/screenshots/5-*.png`, `6-*.png`.
-- **Tests:** `npm test` **145 passed / 145** (14 original scenario tests
+- **Tests:** `npm test` **146 passed / 146** (14 original scenario tests
   unchanged since `start`). `npm run build` passes. `scripts/browser_smoke.py`
   PASSED on Monday after session 7 (it now closes the intro modal with Escape).
+- **Browser checks added in session 7** (optional, all exit non-zero on a problem;
+  see README): `hover_check.py` (nothing moves on hover: 0 problems),
+  `layout_check.py` (steady layout at 5 sizes × 5 days), `campaign_sweep.py`
+  (all 163 options/combinations: browser = headless, 0 problems),
+  `playback_check.py` (bubbles/banner inside the map, no canvas resize: 0 at
+  desktop and phone), `fuzz_ui.py` (seeded random actions with invariants:
+  seeds 1–12 at six sizes, about 5,000 actions, 0 problems).
 - Agent checks in Chrome: all five days played; no console errors. Viewports
   checked with Playwright: 1440×900, 1280×720, 820×1180, 390×844, 844×390
   (no page errors; no sideways scroll on the phone).
@@ -44,7 +51,9 @@ December 1, 2026, 3:00 PM**._
 
 ## Broken
 
-Nothing known.
+Nothing known. Bugs B7–B12 (hover jitter, Phaser AudioContext warning, phone
+layout loop, clue notes blocking signs, blinking hover outline, hidden result
+in landscape) were found by these checks or by play and are fixed.
 
 ## Risks
 

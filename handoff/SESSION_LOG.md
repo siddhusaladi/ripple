@@ -177,3 +177,28 @@ y=544; 390×844: y=291).
 **Process note:** the first commit attempt was skipped because the smoke test
 failed (the new intro modal covered the page); fixed the script, then
 committed. The connection dropped once; nothing was lost.
+
+### Session 7, continued (2026-11-30): bug-hunting pass
+
+**Request (Akshay):** "when I hover my mouse on something, it spazzes... spend
+a good amount of time ironing out any of these bugs, must be flawless."
+
+**Method:** measure first, then fix, then re-measure; one commit per bug.
+New scripts: `hover_check.py`, `layout_check.py`, `campaign_sweep.py` (+
+`expected-runs.ts`), `playback_check.py`, `fuzz_ui.py`.
+
+**Bugs fixed (BUG_LOG):** B7 `878d087` hover layout shift (62 → 0); B8
+`e152169` Phaser AudioContext warning (first hypothesis wrong); `62215b8`
+shortcuts behind dialogs, clipped edge bubbles, svh sizing; `20be0c4`
+measured bubble placement; B9 `de5b4bb` phone layout loop (introduced by the
+B7 fix, caught by the playback check); B10 `b987cef` clue note blocking a
+sign (found by the fuzzer); B11 `ada9aac` blinking hover outline (seen in
+real Chrome); `72651ab` "The cyclist and The taxi" text; B12 `2fe9c66` hidden
+result in landscape (first fix scrolled the whole page; corrected).
+
+**Final checks:** `npm test` 146/146, smoke PASSED, hover 0, layout stable,
+sweep 163 runs 0 mismatches 0 problems, playback 0 (desktop, phone), fuzz
+seeds 1–12 at six sizes 0 problems.
+
+**Not covered:** real touch devices (only emulated), Safari/Firefox (Chrome
+only).
