@@ -83,6 +83,11 @@ for (const clue of level.clues) {
   pin.append(note);
   overlay.append(pin);
 }
+// A click anywhere but a clue sign closes any open clue (an open note could hide another sign).
+document.addEventListener("pointerdown", (e) => {
+  if (e.target instanceof Element && e.target.closest(".clue")) return;
+  for (const n of overlay.querySelectorAll<HTMLElement>(".clue-note")) n.hidden = true;
+});
 
 // Level intro: the day's story in a modal, shown until the first run starts.
 const intro = document.querySelector<HTMLElement>("#intro")!;

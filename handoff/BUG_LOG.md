@@ -228,3 +228,18 @@ debugging story. If a better one comes up, record it in full.
   stable); after: stable at every size, on every day, no sideways scroll.
   Playback check at 390×844: 50 runs, 1754 samples, 0 problems. Sweep 163/163,
   hover check 0, smoke PASSED, `npm test` 145/145.
+
+## B10 An open clue note blocked another clue sign (UI) — fixed
+
+- **Found:** session 7, by `scripts/fuzz_ui.py` (seeded random player actions
+  with invariant checks), seed 4 at 1280×720, Wednesday: three clicks on the
+  second "?" sign timed out. Playwright's reason: the open note of another
+  sign ("Rosa's garden path is the only way out…") intercepted the click.
+- **Cause:** clue notes are children of their sign and caught pointer events;
+  at some sizes an open note lies over a neighboring sign. Notes only closed
+  from their own sign, so the other sign could not be opened.
+- **Fix:** notes are click-through (`pointer-events: none`), and a click
+  anywhere outside a clue sign closes open notes (`src/main.ts`).
+- **Verification:** the same seed: 0 problems. Seeds 1–8 at 1440×900,
+  1280×720, 1024×768, 820×1180, 390×844 and 844×390 (120–150 actions × 5 days
+  each, about 3,600 actions): 0 problems.

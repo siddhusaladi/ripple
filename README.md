@@ -51,6 +51,7 @@ uv run --with playwright python scripts/layout_check.py     # layout steady at 5
 node --import tsx scripts/expected-runs.ts > /tmp/expected.json
 uv run --with playwright python scripts/campaign_sweep.py /tmp/expected.json    # 163 runs = headless
 uv run --with playwright python scripts/playback_check.py /tmp/expected.json    # bubbles stay on the map
+uv run --with playwright python scripts/fuzz_ui.py 1 120                        # random player actions, invariants
 ```
 
 ## How to play

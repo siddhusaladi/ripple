@@ -207,6 +207,7 @@ header h1 { margin: 0; font-size: 26px; letter-spacing: 6px; color: var(--accent
   max-width: min(22em, 70cqw); white-space: normal; text-align: left; font-weight: normal;
   font-size: max(10px, 1.2cqw); line-height: 1.35; color: #16181d; background: #fffdf4;
   border-radius: var(--radius); padding: 0.4em 0.6em; box-shadow: 0 2px 0 rgba(0, 0, 0, 0.35); z-index: 2;
+  pointer-events: none; /* click-through: a sign underneath an open note stays clickable */
 }
 .clue.anchor-left .clue-note { left: -2px; transform: none; }
 .clue.anchor-right .clue-note { left: auto; right: -2px; transform: none; }
