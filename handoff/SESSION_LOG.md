@@ -109,3 +109,29 @@ the end. `npx`/`npm run dev` also hung inside the agent sandbox; running
 
 **Not pushed** (the agent's push was blocked by its permission system).
 Next: NEXT_TASKS T0 (push, fix environment), then T1.
+
+## Session 5 — 2026-11-29 — Akshay (Claude Code, Opus 5.5), agent alone
+
+**Instruction (Akshay):** "make the game actually fun... free rein... frequent
+commits and pushes." He was away during the work.
+
+**Starting point:** `4714e02` (session 4 pushed at the start of this session).
+Worked in a clone outside iCloud (see Risks) and pushed from it.
+
+**Work (all pushed):**
+- `48aabed` Game feel: synthesized sounds, shake/flash/sparks, confetti, slow
+  motion, speech bubbles, clock.
+- `ce3eee8` D9: several changes per replay (engine, hand-derived test failed
+  first), several options per object, clickable target squares.
+- `3821e2a` Puzzles 002–004 + campaign logic (stars, hints, unlocking).
+  Hand-derived level tests: 15/16 matched first run; the 16th exposed a
+  derivation error (documented in `docs/campaign-spec.md`).
+- `b9edbe5` Campaign UI: week menu, intro cards, goals, hints, next day,
+  per-character sprites, vehicle headings; fixed B5 and B6.
+- Docs commit: campaign spec, README, handoff, bugs, playtest rows.
+
+**Tests:** `npm test` 110/110; build OK; browser smoke test PASSED. All four
+days played in Chrome by the agent; no console errors.
+
+**Not done:** Friday level (designs tried were either one-change solvable or
+repeats of Thursday; left as a teaser). No student review yet.

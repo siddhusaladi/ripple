@@ -129,3 +129,29 @@ debugging story. If a better one comes up, record it in full.
   alternative was to blur panel buttons after mouse clicks, which keeps
   browser-standard Space activation for keyboard users. **Akshay's review is
   pending.**
+
+## B5 Hint button did nothing: duplicate `data-el` key in the control panel (UI) — fixed
+
+- **Found:** session 5 (2026-11-29, Akshay's session), checking the new
+  campaign panel in Chrome. Clicking "💡 Hint" showed no hint, and the button
+  kept its template text "💡 Hint" instead of "💡 Hint (0/3)".
+- **Investigation:** read the DOM in the page: the hint list stayed hidden, and
+  the timeline's small "drag or ←/→ to step" label was the element receiving
+  hint updates. `Controls` builds a `data-el` → element map with a plain loop.
+  The new button used `data-el="hint"`, a key already taken by that label
+  (added in session 4), so the later element replaced the button in the map.
+  The click listener and text updates went to the label.
+- **Fix:** renamed the button to `data-el="hintButton"`, and `Controls` now
+  throws on a duplicate `data-el` key, so this class of bug fails at load time
+  (commit `b9edbe5`).
+- **Verification:** in Chrome, two clicks gave "💡 Hint (2/3)" with two hints
+  shown; the timeline label was unchanged. `npm test` 110/110.
+
+## B6 Bike symbols painted on grass in new maps (rendering) — fixed
+
+- **Found:** session 5, first screenshot of Tuesday's map: two bike icons on
+  plain grass.
+- **Cause:** `BIKE_SYMBOL_TILES` listed Puzzle 001's tile coordinates and
+  `GameScene` drew them on every map regardless of the tile.
+- **Fix:** draw a symbol only where the map character is bike path (`b`)
+  (`b9edbe5`). Checked in Chrome on Tuesday and Thursday.

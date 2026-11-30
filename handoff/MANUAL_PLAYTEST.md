@@ -29,5 +29,13 @@ Expected values come from README §Puzzle 001 / `docs/puzzle-spec.md`.
 | 14 | While paused or finished, press ← / → | Steps one second at a time | | |
 | 15 | Look at the map and finish a run | HOME/CAFE tags readable; outcome banner top-left of the map | | |
 
+| 16 | Open the bare URL | Week menu: Monday open, later days locked until the previous day has a star | | |
+| 17 | Earn a star on Monday | "Next: Tuesday →" appears; Tuesday unlocks in the week menu | | |
+| 18 | Tuesday: try all four options | Quick red and plaza trash can ★★★; long red ★★ (rear-end); flower-bed trash can 0 (van) | | |
+| 19 | Wednesday: shorter red for the van | Van and taxi bump at the junction; ★★; the van faces south | | |
+| 20 | Thursday: light only, then light + crate on the loop | ★ (cyclist hit at 7:00:19), then ★★★ | | |
+| 21 | Click 💡 Hint three times | Three hints appear one by one | | |
+| 22 | Sounds and speech bubbles during a run; M toggles sound | Audible, readable, not annoying | | |
+
 Anything that fails: log it in `BUG_LOG.md` (symptom, reproduction, then
 investigation).

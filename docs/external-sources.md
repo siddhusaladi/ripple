@@ -41,6 +41,15 @@ the `License.txt` shipped inside the downloaded archive (2026-11-25).
   traffic-light sprite has no separate red/green frames, so the signal state
   is a drawn circle overlay.
 
+Additional frames used from the same sheet since session 5: plain asphalt
+441, kid 23, grey-haired character 185, green van 399/426, striped barrier 248
+(listed in `src/game/sprites.ts`).
+
+## Sound
+
+No audio files. All sound effects are synthesized at runtime with the Web Audio
+API (`src/game/sfx.ts`).
+
 ## Tools used only for verification (not dependencies)
 
 - Playwright for Python, run ad hoc with `uv run --with playwright` against the

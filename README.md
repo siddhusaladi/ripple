@@ -8,9 +8,10 @@ reaction saves her.
 CS 378 final project: Siddharth Saladi and Akshay Kondala.
 Repository: https://github.com/siddhusaladi/ripple
 
-> **Status:** playable MVP: one puzzle, three editable objects, full
-> rewind/replay loop, all outcomes computed by a tested headless simulation.
-> Daily puzzles are planned, not built. Details: `handoff/CURRENT_STATE.md`.
+> **Status:** a four-day campaign ("One week in Ripple Town"): Monday to
+> Thursday, each with a story, three star goals, hints, and saved progress.
+> Thursday allows two changes. Every outcome is computed by a tested headless
+> simulation. Details: `handoff/CURRENT_STATE.md`.
 
 ## Requirements
 
@@ -44,19 +45,31 @@ differs from the headless simulation or the console shows errors.
 
 ## How to play
 
-1. Open the dev server URL and press **Play**: Maya leaves home and is hit at
-   the crossing.
-2. Pick one object, either with its button in the panel or by clicking it in
-   the scene (yellow outline): the traffic light, the trash can, or the
-   delivery crate.
-3. Press **Replay** and watch the chain reaction. The result panel explains
-   what changed, using the simulation's own events.
-4. Cyan "ghosts" show where people were in the original morning (red: where
-   Maya would have died). After pressing Play, drag the timeline or press ←/→
-   to step through it.
-5. **Rewind** keeps your change and returns to the start; **Reset** removes
-   it. Space plays and pauses (even when a button has focus; Enter presses a
-   focused button); R rewinds.
+1. Open the dev server URL. The week menu lists the days; Monday is open.
+   (`?level=N` opens day N directly, e.g. for a demo.)
+2. Press **▶ Watch the morning** to see the accident.
+3. Pick a change: an option button in the panel, an object on the map (click
+   again to cycle its options), or a dim yellow target square where an
+   obstacle can go. Thursday allows two changes.
+4. Press **Replay**. Cyan "ghosts" show where people were in the original
+   morning (red: where someone would have died). Drag the timeline or press
+   ←/→ to step through it.
+5. Earn stars: ★ the hero arrives, ★★ nobody gets hurt, ★★★ the day's last
+   goal. A star unlocks the next day. **💡 Hint** reveals hints one at a time.
+6. **Rewind** keeps your changes; **Reset** removes them. Space plays and
+   pauses (even when a button has focus; Enter presses a focused button),
+   R rewinds, M mutes. Sounds are synthesized in the browser.
+
+## Days
+
+| Day | Puzzle | Hero | Changes | Twist |
+|---|---|---|---|---|
+| Monday | 001 The Intersection | Maya | 1 | the original puzzle |
+| Tuesday | 002 The Second Car | Leo | 1 | dodge the taxi, meet the van |
+| Wednesday | 003 Fender Bender | Rosa | 1 | a harmless bump prevents a deadly crash |
+| Thursday | 004 Rush Hour | Maya | 2 | saving Maya puts the cyclist in danger |
+
+Derivations: `docs/puzzle-spec.md` (001), `docs/campaign-spec.md` (002–004).
 
 ## Puzzle 001 at a glance
 
@@ -100,7 +113,8 @@ handoff/          spec, current state, next tasks, decisions, bugs, ownership, s
 
 ## Known limitations
 
-- One modification per replay; the API accepts a single intervention.
+- At most one change per object per replay; a day allows one or two changes
+  (DECISIONS D9).
 - Routes are planned once at tick 0. Nothing blocks or unblocks mid-run, and
   actors never re-plan.
 - Collisions are detected only when actors share a node at the end of a tick.
@@ -108,8 +122,8 @@ handoff/          spec, current state, next tasks, decisions, bugs, ownership, s
   Puzzle 001 has no such case.
 - The car does not perceive pedestrians, and pedestrians ignore signals
   (this is what makes the accident happen).
-- Only one puzzle, with one modification per object. Daily puzzles are a
-  documented plan, not a feature.
+- Four hand-made days; no level editor, no daily rotation. Progress is per
+  browser (localStorage). `?level=N` ignores locks.
 - The tests that compare runs (determinism, browser vs. headless) show
   consistency, not correctness. They passed even with core rules
   deliberately broken; correctness rests on the hand-derived scenario tests

@@ -1,51 +1,52 @@
 # Current State
 
-_Updated in session 4 (2026-11-27, Akshay). Last code commit: `af95878`.
-**Not pushed to GitHub** (see Risks)._
+_Updated in session 5 (2026-11-29, Akshay's session, agent working alone under
+his "free rein, make it fun" instruction). Pushed to `origin/main`; see
+SESSION_LOG for the commit list._
 
 ## Works (verified this session)
 
-- **Playable MVP** (`npm run dev`). Played by the agent in real Chrome
-  (Claude-in-Chrome): original accident at t=12; traffic light → car waits
-  12–14, Maya safe at 16, end 24; trash can → +4 detour, Maya crosses at 16,
-  safe at 20, end 21; delivery crate → cyclist +3, side junction at 11, Maya
-  still hit at 12, end 13. Rewind, Reset, R, Space, speed toggle, canvas
-  click selection: all work. No console errors.
-- **New in session 4 (Akshay's game-layer component):**
-  - Timeline scrubbing (drag the track) and ←/→ one-tick stepping, once a run
-    has started (`TimelineController.seek/step`, tested).
-  - Ghosts of the original morning: cyan silhouettes where an actor's replay
-    differs from the original; red when that actor died in the original
-    (`TimelineController.ghostPose`, tested against the headless baseline).
-  - HOME/CAFE name tags, an outcome banner over the map, compact panel, car
-    drawn behind the stop line instead of on the crosswalk.
-  - Bug B4 fixed (Space after choosing an object removed the edit).
-- `npm test`: **64 passed / 64** in 8 files. `npm run build`: passes.
-- `scripts/browser_smoke.py`: now also checks Space after button clicks.
-  Before the B4 fix: 4 mismatches; after: passed (evidence in `docs/evidence/b4-*`).
-- Start comparison re-run this session: `start` → 14 failed (exit 1); now 14/14.
+- **Campaign "One week in Ripple Town"**: Monday (Puzzle 001, unchanged),
+  Tuesday "The Second Car", Wednesday "Fender Bender", Thursday "Rush Hour"
+  (two changes). Week menu (title screen), intro card per day, three cumulative
+  star goals, hints, best stars and unlocking saved in localStorage,
+  "Next day" button. `?level=N` opens a day directly.
+- **Feel:** synthesized sound (mute with M), crash shake/flash/sparks,
+  confetti, slow motion before the moment of truth, speech bubbles from
+  simulation events, 7:00 AM clock, cyan/red ghosts of the original morning,
+  timeline scrubbing and ←/→ stepping.
+- **Interaction:** several options per object (one button each), dim target
+  squares on the map for obstacle placements, clicking an object cycles its
+  options; up to N changes where a day allows it (D9).
+- `npm test`: **110 passed / 110** (14 original scenario tests unchanged).
+  `npm run build` passes. `scripts/browser_smoke.py` passes (Monday; it now
+  opens `?level=1`).
+- All four days were played by the agent in Chrome: the key outcomes in
+  `docs/campaign-spec.md` showed up on screen, with no console errors.
 
 ## Incomplete
 
-- **No student has played the session-4 features by hand.** Akshay must play
-  them and be able to explain `seek/step/ghostPose` (`MANUAL_PLAYTEST.md`).
-- Ownership must still be confirmed by both students in `OWNERSHIP.md`.
-- Slide decisions not chosen; deck not started; EIDs/email still placeholders.
-- Layout at 1280/1024 and below 900 px not measured (the extension could not
-  resize the viewport; checked at 1400×683 and 1512×690 only).
-- Daily puzzles: planned only.
+- **No student has played the campaign or reviewed session 4–5 code.**
+  Akshay owns the game layer and must be able to explain it
+  (NEXT_TASKS T1). `MANUAL_PLAYTEST.md` rows 1–22 are unfilled.
+- **D9 (several changes per replay) changes PROJECT_SPEC and the engine
+  (Siddharth's component); Siddharth has not confirmed it.**
+- Friday (fifth day) is only a "coming soon" teaser.
+- Slides, EIDs and email: still open.
+- Layout checked at 1512 × 746 and 1400 × 683 viewports only.
 
 ## Broken
 
-Nothing known in the code.
+Nothing known.
 
 ## Risks
 
-- **Environment (Akshay's Mac):** the repo is on the iCloud-synced Desktop and
-  the disk is 99% full, so macOS evicts files (3,000+ `dataless` files incl.
-  `node_modules`). `tsc`, `vite`, `vitest` and `git status` stalled for minutes;
-  `headless.test.ts` timed out (5 s) for this reason, then passed on rerun.
-  **The live demo could stall.** Fix before Dec 1: free disk space, or clone
-  the repo to a non-synced folder (e.g. `~/dev/ripple`) and run from there.
-- Session-4 commits are only local until someone runs `git push`.
-- Ownership (above).
+- **Environment (Akshay's Mac):** the repo is on an iCloud-synced Desktop and
+  the disk was 100% full (2.1 GiB free) on 2026-11-29. macOS evicts files, so
+  `tsc`, `vite`, `vitest` and `git` can freeze for minutes. Session 5 worked
+  from a clone outside iCloud and pushed from there. **Before the demo: free
+  disk space or clone the repo to a non-synced folder.**
+- Scope grew a lot right before the deadline. Everything is tested and
+  pushed in small commits, but the students must review it to own it.
+- Consistency tests ≠ correctness tests (D4). New levels rest on the hand
+  derivations in `docs/campaign-spec.md`.
