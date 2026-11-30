@@ -215,6 +215,9 @@ export class Controls {
     });
 
     window.addEventListener("keydown", (e) => {
+      // While the week menu or a day's intro is open, the game behind it ignores shortcuts
+      // (and Space/Enter go to the dialog's focused button as usual).
+      if (document.querySelector(".menu:not([hidden])")) return;
       if (e.key === " ") {
         // Space always means play/pause, even when a panel button has focus. preventDefault stops
         // the browser from also "clicking" the focused button: on an object button that click

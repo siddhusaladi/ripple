@@ -217,6 +217,9 @@ function toggleMenu(show: boolean): void {
   menu.hidden = !show;
   // The day's intro follows the menu, until the first run has started.
   intro.hidden = show || timeline.runsStarted > 0;
+  // Keyboard users land on the dialog's main button.
+  const dialog = show ? menu : intro.hidden ? null : intro;
+  dialog?.querySelector<HTMLElement>(show ? "a.day.current, [data-close]" : "button")?.focus({ preventScroll: true });
 }
 document.querySelector<HTMLButtonElement>("#week")!.addEventListener("click", (e) => {
   toggleMenu(menu.hidden);

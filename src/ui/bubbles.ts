@@ -33,8 +33,14 @@ export class Bubbles {
         this.live.delete(id);
         continue;
       }
+      // Near the map's edges a bubble would be clipped: flip it below the actor at the top row,
+      // and shift it inward at the left and right edges.
+      const below = at.y < 1.5;
+      bubble.el.classList.toggle("below", below);
+      bubble.el.classList.toggle("edge-left", at.x < 2);
+      bubble.el.classList.toggle("edge-right", at.x > this.cols - 3);
       bubble.el.style.left = `${((at.x + 0.5) / this.cols) * 100}%`;
-      bubble.el.style.top = `${(at.y / this.rows) * 100}%`;
+      bubble.el.style.top = `${((below ? at.y + 1 : at.y) / this.rows) * 100}%`;
     }
   }
 
