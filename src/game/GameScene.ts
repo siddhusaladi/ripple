@@ -19,6 +19,8 @@ import {
 export interface SceneHooks {
   /** Player clicked an editable object in the scene. */
   onObjectClicked(objectId: string): void;
+  /** Player clicked a target spot where an obstacle could be moved. */
+  onSpotClicked(objectId: string, modificationId: string): void;
   /** Pointer entered (id) or left (null) an editable object. */
   onObjectHover(objectId: string | null): void;
   /** Called once per frame after the playhead advances, so the DOM UI can refresh. */
@@ -45,6 +47,8 @@ export class GameScene extends Phaser.Scene {
   private readonly ghostSprites = new Map<string, Phaser.GameObjects.Container>();
   private readonly objectSprites = new Map<string, Phaser.GameObjects.Image>();
   private readonly highlights = new Map<string, Phaser.GameObjects.Rectangle>();
+  /** Target spots for obstacle placements: dim squares the player can click. */
+  private readonly spots: Array<{ objectId: string; modId: string; tile: { x: number; y: number }; rect: Phaser.GameObjects.Rectangle }> = [];
   private signalLamp: Phaser.GameObjects.Arc | null = null;
   private crashMarker: Phaser.GameObjects.Text | null = null;
   private hovered: string | null = null;
@@ -83,6 +87,20 @@ export class GameScene extends Phaser.Scene {
       sprite.on("pointerout", () => this.hooks.onObjectHover(null));
       this.objectSprites.set(obj.id, sprite);
 
+      if (obj.kind === "obstacle") {
+        for (const mod of obj.modifications) {
+          const rect = this.add
+            .rectangle(center(mod.tile.x), center(mod.tile.y), TILE - 3, TILE - 3, 0xffe066, 0.16)
+            .setStrokeStyle(1, 0xffe066, 0.7)
+            .setDepth(4)
+            .setInteractive({ useHandCursor: true });
+          rect.on("pointerdown", () => this.hooks.onSpotClicked(obj.id, mod.id));
+          rect.on("pointerover", () => this.hooks.onObjectHover(obj.id));
+          rect.on("pointerout", () => this.hooks.onObjectHover(null));
+          this.tweens.add({ targets: rect, alpha: { from: 1, to: 0.45 }, duration: 800, yoyo: true, repeat: -1 });
+          this.spots.push({ objectId: obj.id, modId: mod.id, tile: mod.tile, rect });
+        }
+      }
       if (obj.kind === "traffic_light") {
         this.signalLamp = this.add.circle(center(obj.tile.x) - 4, center(obj.tile.y) - 1, 2.5, 0x2ecc71).setDepth(7);
       }
@@ -160,7 +178,7 @@ export class GameScene extends Phaser.Scene {
 
     for (const obj of tl.puzzle.objects) {
       const tile = tl.objectTile(obj.id);
-      const selected = tl.selected?.objectId === obj.id;
+      const selected = tl.selectionFor(obj.id) !== null;
       this.objectSprites.get(obj.id)!.setPosition(center(tile.x), center(tile.y));
       const highlight = this.highlights.get(obj.id)!;
       highlight.setPosition(center(tile.x), center(tile.y));
@@ -169,6 +187,13 @@ export class GameScene extends Phaser.Scene {
       if (obj.kind === "traffic_light" && this.signalLamp) {
         this.signalLamp.setFillStyle(tl.signalGreen(obj.id) ? 0x2ecc71 : 0xff3b30);
       }
+    }
+
+    for (const spot of this.spots) {
+      const at = tl.objectTile(spot.objectId);
+      const occupied = at.x === spot.tile.x && at.y === spot.tile.y;
+      spot.rect.setVisible(tl.canEdit && !occupied);
+      spot.rect.setFillStyle(0xffe066, this.hovered === spot.objectId ? 0.32 : 0.16);
     }
 
     for (const [id, sprite] of this.actorSprites) {

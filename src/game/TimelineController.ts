@@ -41,14 +41,18 @@ export const SLOW_MOTION = 0.3;
 
 export class TimelineController {
   readonly baseline: SimulationResult;
-  private selection: Intervention | null = null;
+  private selection: Intervention[] = [];
   private current: SimulationResult;
   private head = 0;
   private state: Phase = "ready";
   private attempts = 0;
   ticksPerSecond = DEFAULT_TICKS_PER_SECOND;
 
-  constructor(readonly puzzle: PuzzleDefinition) {
+  /** @param maxEdits how many objects the player may change in one replay (the level decides). */
+  constructor(
+    readonly puzzle: PuzzleDefinition,
+    readonly maxEdits = 1,
+  ) {
     this.baseline = runSimulation(puzzle, null);
     this.current = this.baseline;
   }
@@ -59,8 +63,18 @@ export class TimelineController {
     return this.state;
   }
 
+  /** The most recently chosen change, or null. */
   get selected(): Intervention | null {
+    return this.selection[this.selection.length - 1] ?? null;
+  }
+
+  /** Every chosen change, oldest first. */
+  get selections(): readonly Intervention[] {
     return this.selection;
+  }
+
+  selectionFor(objectId: string): Intervention | null {
+    return this.selection.find((s) => s.objectId === objectId) ?? null;
   }
 
   /** The full result for the current selection. Hidden from the player until finished. */
@@ -95,19 +109,24 @@ export class TimelineController {
   // --- Commands -----------------------------------------------------------
 
   /**
-   * Chooses the single edit for the next replay (null clears it). Choosing the already
-   * selected edit clears it. Allowed only at tick 0 or after a run has finished, which rewinds.
+   * Adds a change for the next replay (null clears all). Choosing an already selected change
+   * removes it; choosing another option for the same object replaces it; beyond maxEdits the
+   * oldest change is dropped. Allowed only at tick 0 or after a run has finished, which rewinds.
    */
   select(intervention: Intervention | null): void {
     if (!this.canEdit) throw new Error("Rewind before changing the neighborhood");
-    const same =
-      intervention !== null &&
-      this.selection !== null &&
-      intervention.objectId === this.selection.objectId &&
-      intervention.modificationId === this.selection.modificationId;
-    const next = same ? null : intervention;
-    // runSimulation validates the intervention (throws InterventionError) before we commit to it.
-    const result = next ? runSimulation(this.puzzle, next) : this.baseline;
+    let next: Intervention[] = [];
+    if (intervention !== null) {
+      const existing = this.selectionFor(intervention.objectId);
+      if (existing?.modificationId === intervention.modificationId) {
+        next = this.selection.filter((s) => s !== existing);
+      } else {
+        next = [...this.selection.filter((s) => s.objectId !== intervention.objectId), intervention];
+        if (next.length > this.maxEdits) next = next.slice(next.length - this.maxEdits);
+      }
+    }
+    // runSimulation validates the interventions (throws InterventionError) before we commit to them.
+    const result = next.length > 0 ? runSimulation(this.puzzle, next) : this.baseline;
     this.selection = next;
     this.current = result;
     this.rewind();
@@ -133,7 +152,7 @@ export class TimelineController {
 
   /** Back to tick 0 with no edit: the original morning. */
   reset(): void {
-    this.selection = null;
+    this.selection = [];
     this.current = this.baseline;
     this.rewind();
   }
@@ -211,7 +230,7 @@ export class TimelineController {
    * state stays visible (e.g. where Maya would have been hit).
    */
   ghostPose(actorId: string): ActorPose | null {
-    if (this.selection === null) return null;
+    if (this.selection.length === 0) return null;
     const now = this.poseIn(this.current, actorId);
     const then = this.poseIn(this.baseline, actorId);
     return now.x === then.x && now.y === then.y && now.status === then.status ? null : then;
@@ -244,8 +263,9 @@ export class TimelineController {
   objectTile(objectId: string): Tile {
     const obj = this.puzzle.objects.find((o) => o.id === objectId);
     if (!obj) throw new InterventionError(`Unknown object "${objectId}"`);
-    if (obj.kind === "obstacle" && this.selection?.objectId === objectId) {
-      const mod = obj.modifications.find((m) => m.id === this.selection!.modificationId);
+    const chosen = this.selectionFor(objectId);
+    if (obj.kind === "obstacle" && chosen) {
+      const mod = obj.modifications.find((m) => m.id === chosen.modificationId);
       if (mod) return mod.tile;
     }
     return obj.tile;

@@ -78,6 +78,7 @@ const controls = new Controls(
 
 scene = new GameScene(timeline, {
   onObjectClicked: (id) => controls.selectFromScene(id),
+  onSpotClicked: (id, mod) => controls.selectSpot(id, mod),
   onObjectHover: (id) => {
     scene?.setHovered(id);
     controls.highlight(id);

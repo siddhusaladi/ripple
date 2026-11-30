@@ -30,11 +30,19 @@ export class Simulation {
   private tick = 0;
   private finished = false;
   private outcome: { success: boolean; reason: OutcomeReason } | null = null;
+  private readonly interventions: readonly Intervention[];
 
+  /**
+   * @param interventions null, one intervention, or several (at most one per object). They are
+   *   applied in the puzzle's object declaration order, so the player's click order never matters.
+   */
   constructor(
     private readonly puzzle: PuzzleDefinition,
-    private readonly intervention: Intervention | null,
+    interventions: Intervention | readonly Intervention[] | null,
   ) {
+    const list: readonly Intervention[] = interventions === null ? [] : isList(interventions) ? interventions : [interventions];
+    const order = (i: Intervention): number => puzzle.objects.findIndex((o) => o.id === i.objectId);
+    this.interventions = [...list].sort((a, b) => order(a) - order(b));
     this.world = new World(puzzle);
     this.actors = puzzle.actors.map((def) => new Actor(def));
     const protagonist = this.actors.find((a) => a.id === puzzle.protagonist);
@@ -61,7 +69,8 @@ export class Simulation {
     if (!this.outcome) throw new Error("Simulation has not finished");
     return {
       puzzleId: this.puzzle.id,
-      intervention: this.intervention,
+      intervention: this.interventions[0] ?? null,
+      interventions: [...this.interventions],
       success: this.outcome.success,
       reason: this.outcome.reason,
       endTick: this.tick,
@@ -75,15 +84,19 @@ export class Simulation {
   // -------------------------------------------------------------------------
 
   private setup(): void {
-    // 1. Apply the intervention.
-    if (this.intervention) {
-      const { objectId, modificationId } = this.intervention;
+    // 1. Apply the interventions (validated first, so a bad one changes nothing).
+    const seen = new Set<string>();
+    for (const { objectId, modificationId } of this.interventions) {
       const obj = this.world.object(objectId);
       if (!obj) throw new InterventionError(`Unknown object "${objectId}"`);
       if (!obj.supportsModification(modificationId)) {
         throw new InterventionError(`Object "${objectId}" does not support modification "${modificationId}"`);
       }
-      obj.applyModification(modificationId);
+      if (seen.has(objectId)) throw new InterventionError(`Object "${objectId}" can only be changed once per run`);
+      seen.add(objectId);
+    }
+    for (const { objectId, modificationId } of this.interventions) {
+      this.world.object(objectId)!.applyModification(modificationId);
       this.emit({ tick: 0, type: "object_modified", objectId, modificationId });
     }
 
@@ -227,6 +240,10 @@ export class Simulation {
   private emit(event: SimEvent): void {
     this.events.push(event);
   }
+}
+
+function isList(v: Intervention | readonly Intervention[]): v is readonly Intervention[] {
+  return Array.isArray(v);
 }
 
 function sameRoute(a: readonly string[], b: readonly string[]): boolean {

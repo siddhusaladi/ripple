@@ -39,10 +39,10 @@ export function explainRun(puzzle: PuzzleDefinition, result: SimulationResult, b
   const cap = (s: string): string => s.charAt(0).toUpperCase() + s.slice(1);
   const lines: string[] = [];
 
-  if (result.intervention) {
-    const obj = puzzle.objects.find((o) => o.id === result.intervention!.objectId);
-    const mod = obj?.modifications.find((m) => m.id === result.intervention!.modificationId);
-    lines.push(`You changed the ${obj?.label.toLowerCase() ?? result.intervention.objectId}: ${mod?.label ?? ""}.`);
+  for (const change of result.interventions) {
+    const obj = puzzle.objects.find((o) => o.id === change.objectId);
+    const mod = obj?.modifications.find((m) => m.id === change.modificationId);
+    lines.push(`You changed the ${obj?.label.toLowerCase() ?? change.objectId}: ${mod?.label ?? ""}.`);
   }
 
   for (const e of result.events) {

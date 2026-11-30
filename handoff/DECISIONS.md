@@ -160,3 +160,29 @@ they own and can defend. Candidates are marked ★.
   including "every ghost is the headless original run's state at that tick" and
   "scrubbing never changes the outcome".
 - **Student status:** Akshay chose the features; he has not yet reviewed the code.
+
+## D9 Several changes per replay (one per object), level-defined limit — made (session 5)
+
+- **Problem:** with one edit and three listed options, Puzzle 001 is solved in
+  three clicks. Harder levels need combinations: fixing one danger can create
+  another, and the player must fix both.
+- **Selected:** `runSimulation(puzzle, interventions)` accepts null, one
+  intervention, or a list with at most one change per object. The engine sorts
+  the list by object declaration order, so the player's click order cannot
+  change the result. How many changes a level allows is a game rule
+  (`TimelineController` `maxEdits`), not an engine rule.
+- **Alternatives:** keep one edit and add more options per object (does not
+  allow "fix A, which breaks B, then fix B"); allow several changes to the same
+  object (ambiguous: which tile does the trash can end up on?).
+- **Compatibility:** a single intervention means exactly what it meant before.
+  The 14 scenario tests are unchanged and pass. `SimulationResult` gains
+  `interventions`; `intervention` stays as the first one.
+- **Code:** `src/simulation/Simulation.ts`, `src/simulation/index.ts`,
+  `src/simulation/types.ts`, `src/simulation/report.ts`,
+  `src/game/TimelineController.ts`.
+- **Evidence:** `tests/simulation/multi-edit.test.ts` was written from a hand
+  derivation (in the file header) and failed before the engine change
+  (3 of 4); it passes now, including order independence.
+- **Approval:** made under Akshay's free-rein instruction (2026-11-29). This
+  changes PROJECT_SPEC "At most one modification per replay", so **Siddharth
+  must confirm** (the engine is his component).

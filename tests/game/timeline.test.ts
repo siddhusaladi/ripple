@@ -298,3 +298,26 @@ describe("TimelineController cues and pacing", () => {
     }
   });
 });
+
+describe("TimelineController with several changes allowed", () => {
+  it("keeps up to maxEdits changes, one per object, dropping the oldest beyond the limit", () => {
+    const tl = new TimelineController(PUZZLE_001, 2);
+    tl.select(LIGHT);
+    tl.select(TRASH);
+    expect(tl.selections).toEqual([LIGHT, TRASH]);
+    expect(tl.result).toEqual(runSimulation(PUZZLE_001, [LIGHT, TRASH]));
+    tl.select(CRATE); // a third change: the oldest (light) goes
+    expect(tl.selections).toEqual([TRASH, CRATE]);
+    tl.select(TRASH); // choosing a selected change again removes it
+    expect(tl.selections).toEqual([CRATE]);
+    expect(tl.selectionFor("delivery_crate")).toEqual(CRATE);
+    expect(tl.selectionFor("trash_can")).toBeNull();
+  });
+
+  it("with the default limit of one, a new choice replaces the old one (as before)", () => {
+    const tl = new TimelineController(PUZZLE_001);
+    tl.select(LIGHT);
+    tl.select(TRASH);
+    expect(tl.selections).toEqual([TRASH]);
+  });
+});

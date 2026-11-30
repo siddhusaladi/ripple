@@ -19,6 +19,7 @@ interface Attempt {
 
 export class Controls {
   private readonly el: Record<string, HTMLElement> = {};
+  /** One button per (object, modification), keyed "objectId/modificationId". */
   private readonly objectButtons = new Map<string, HTMLButtonElement>();
   private readonly attempts: Attempt[] = [];
   private lastKey = "";
@@ -38,7 +39,7 @@ export class Controls {
     root.innerHTML = `
       <p class="story" data-el="story"></p>
       <section class="objects">
-        <h2>Change one thing</h2>
+        <h2 data-el="objectsTitle"></h2>
         <div data-el="objectList"></div>
       </section>
       <div class="buttons">
@@ -69,15 +70,16 @@ export class Controls {
     root.querySelectorAll<HTMLElement>("[data-el]").forEach((node) => (this.el[node.dataset.el!] = node));
 
     for (const obj of puzzle.objects) {
-      const mod = obj.modifications[0]!;
-      const button = document.createElement("button");
-      button.className = "object";
-      button.innerHTML = `<strong>${obj.label}</strong><span>${mod.label}</span><small>${mod.description}</small>`;
-      button.addEventListener("click", () => this.command(() => this.toggle({ objectId: obj.id, modificationId: mod.id })));
-      button.addEventListener("mouseenter", () => this.hooks.onObjectHover(obj.id));
-      button.addEventListener("mouseleave", () => this.hooks.onObjectHover(null));
-      this.el.objectList!.append(button);
-      this.objectButtons.set(obj.id, button);
+      for (const mod of obj.modifications) {
+        const button = document.createElement("button");
+        button.className = "object";
+        button.innerHTML = `<strong>${obj.label}</strong><span>${mod.label}</span><small>${mod.description}</small>`;
+        button.addEventListener("click", () => this.command(() => this.toggle({ objectId: obj.id, modificationId: mod.id })));
+        button.addEventListener("mouseenter", () => this.hooks.onObjectHover(obj.id));
+        button.addEventListener("mouseleave", () => this.hooks.onObjectHover(null));
+        this.el.objectList!.append(button);
+        this.objectButtons.set(`${obj.id}/${mod.id}`, button);
+      }
     }
 
     this.el.play!.addEventListener("click", () => this.command(() => this.playPause()));
@@ -125,14 +127,26 @@ export class Controls {
     this.render();
   }
 
-  /** Clicking an object in the scene behaves like clicking its button. */
+  /**
+   * Clicking an object in the scene cycles through its options: first option, next option, ...,
+   * then back to unchanged.
+   */
   selectFromScene(objectId: string): void {
     const obj = this.tl.puzzle.objects.find((o) => o.id === objectId);
-    if (obj) this.command(() => this.toggle({ objectId, modificationId: obj.modifications[0]!.id }));
+    if (!obj) return;
+    const current = this.tl.selectionFor(objectId);
+    const index = current ? obj.modifications.findIndex((m) => m.id === current.modificationId) : -1;
+    const next = obj.modifications[index + 1] ?? obj.modifications[index]!; // past the last option: same again = remove
+    this.command(() => this.toggle({ objectId, modificationId: next.id }));
+  }
+
+  /** Clicking a target spot on the map chooses that placement. */
+  selectSpot(objectId: string, modificationId: string): void {
+    this.command(() => this.toggle({ objectId, modificationId }));
   }
 
   highlight(objectId: string | null): void {
-    for (const [id, button] of this.objectButtons) button.classList.toggle("hover", id === objectId);
+    for (const [key, button] of this.objectButtons) button.classList.toggle("hover", objectId !== null && key.startsWith(`${objectId}/`));
   }
 
   /** Runs a player command and refreshes the panel immediately, instead of on the next Phaser frame. */
@@ -144,7 +158,8 @@ export class Controls {
   private toggle(intervention: Intervention): void {
     if (!this.tl.canEdit) return; // edits only at tick 0 or after a run; buttons are disabled meanwhile
     this.tl.select(intervention);
-    this.hooks.onCommand?.(this.tl.selected?.objectId === intervention.objectId ? "select" : "deselect");
+    const chosen = this.tl.selectionFor(intervention.objectId)?.modificationId === intervention.modificationId;
+    this.hooks.onCommand?.(chosen ? "select" : "deselect");
   }
 
   private rewind(): void {
@@ -169,7 +184,8 @@ export class Controls {
     const result = tl.result;
     this.el.fill!.style.width = `${(tl.playhead / Math.max(result.endTick, 1)) * 100}%`;
 
-    const key = [tl.phase, tl.tick, tl.selected?.objectId ?? "-", result.endTick, tl.ticksPerSecond].join("|");
+    const picks = tl.selections.map((s) => `${s.objectId}/${s.modificationId}`).join(",");
+    const key = [tl.phase, tl.tick, picks, result.endTick, tl.ticksPerSecond].join("|");
     if (key === this.lastKey) return;
     this.lastKey = key;
 
@@ -183,14 +199,17 @@ export class Controls {
     this.el.play!.textContent =
       tl.phase === "playing" ? "⏸ Pause" : tl.phase === "paused" ? "▶ Resume" : finished ? "▶ Replay" : tl.runsStarted === 0 ? "▶ Play" : "▶ Replay";
     (this.el.rewind as HTMLButtonElement).disabled = tl.phase === "ready";
-    (this.el.reset as HTMLButtonElement).disabled = tl.phase === "ready" && tl.selected === null;
+    (this.el.reset as HTMLButtonElement).disabled = tl.phase === "ready" && tl.selections.length === 0;
+    this.el.objectsTitle!.textContent =
+      tl.maxEdits === 1 ? "Change one thing" : `Change up to ${tl.maxEdits} things (${tl.selections.length}/${tl.maxEdits})`;
     this.el.tick!.textContent = `t = ${tl.tick} s${finished ? " (end)" : ""}`;
     this.el.track!.classList.toggle("seekable", tl.canSeek);
     this.el.track!.title = tl.canSeek ? "Drag to scrub through the morning; ←/→ step one second" : "";
     this.el.hint!.textContent = tl.canSeek ? "drag or ←/→ to step" : "";
 
-    for (const [id, button] of this.objectButtons) {
-      button.classList.toggle("selected", tl.selected?.objectId === id);
+    for (const [key, button] of this.objectButtons) {
+      const [objectId, modId] = key.split("/");
+      button.classList.toggle("selected", tl.selectionFor(objectId!)?.modificationId === modId);
       button.disabled = tl.phase === "playing" || tl.phase === "paused";
     }
 
@@ -223,7 +242,7 @@ export class Controls {
     switch (tl.phase) {
       case "ready":
         if (tl.runsStarted === 0 && tl.selected === null) return `${tl.puzzle.intro} Press Play to watch the morning unfold.`;
-        if (tl.selected === null) return "Rewound to 7:00. Pick one object to change, then press Replay.";
+        if (tl.selected === null) return "Rewound to 7:00. Pick what to change (buttons, or click things on the map), then press Replay.";
         return `Change ready: ${change}. Press Replay to see what happens.`;
       case "playing":
         return tl.selected === null
@@ -240,11 +259,14 @@ export class Controls {
   }
 
   private describeSelection(): string {
-    const sel = this.tl.selected;
-    if (!sel) return "No change";
-    const obj = this.tl.puzzle.objects.find((o) => o.id === sel.objectId);
-    const mod = obj?.modifications.find((m) => m.id === sel.modificationId);
-    return `${obj?.label ?? sel.objectId}: ${mod?.label ?? sel.modificationId}`;
+    if (this.tl.selections.length === 0) return "No change";
+    return this.tl.selections
+      .map((sel) => {
+        const obj = this.tl.puzzle.objects.find((o) => o.id === sel.objectId);
+        const mod = obj?.modifications.find((m) => m.id === sel.modificationId);
+        return `${obj?.label ?? sel.objectId}: ${mod?.label ?? sel.modificationId}`;
+      })
+      .join(" + ");
   }
 
   private renderMarkers(events: readonly SimEvent[], endTick: number): void {

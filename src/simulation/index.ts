@@ -7,7 +7,10 @@ export { InterventionError, Simulation } from "./Simulation";
 export { NavGraph } from "./NavGraph";
 export { KIND_TRAITS } from "./Actor";
 
-/** Runs a puzzle from tick 0 to completion with at most one intervention. */
-export function runSimulation(puzzle: PuzzleDefinition, intervention: Intervention | null): SimulationResult {
-  return new Simulation(puzzle, intervention).run();
+/** Runs a puzzle from tick 0 to completion with no, one, or several interventions (one per object). */
+export function runSimulation(
+  puzzle: PuzzleDefinition,
+  interventions: Intervention | readonly Intervention[] | null,
+): SimulationResult {
+  return new Simulation(puzzle, interventions).run();
 }

@@ -106,7 +106,7 @@ export interface PuzzleDefinition {
   readonly objects: readonly EditableObjectDef[];
 }
 
-/** The player's single edit for one replay. */
+/** One edit the player makes before a replay. A run may combine several, one per object (D9). */
 export interface Intervention {
   readonly objectId: string;
   readonly modificationId: string;
@@ -169,7 +169,10 @@ export interface TickSnapshot {
 
 export interface SimulationResult {
   readonly puzzleId: string;
+  /** The first intervention, or null (kept for single-edit callers). */
   readonly intervention: Intervention | null;
+  /** Every intervention applied, in puzzle object declaration order. */
+  readonly interventions: readonly Intervention[];
   readonly success: boolean;
   readonly reason: OutcomeReason;
   readonly endTick: number;

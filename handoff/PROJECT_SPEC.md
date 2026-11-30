@@ -18,8 +18,9 @@ rules; some edits save her and some do not.
 - Actors: pedestrian (protagonist), car, cyclist.
 - Three editable objects: traffic light, trash can, delivery crate; each has one
   supported modification in Puzzle 001.
-- At most one modification per replay, applied before tick 0. Reset restores
-  the unmodified puzzle.
+- At most one modification per object per replay, applied before tick 0; a
+  level may allow changing more than one object (DECISIONS D9, pending
+  Siddharth's confirmation). Reset restores the unmodified puzzle.
 - Rewind/replay, timeline indicator, success/failure message, event-derived
   explanation of the chain reaction.
 - Headless deterministic simulation with automated tests.
