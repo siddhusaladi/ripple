@@ -1,0 +1,786 @@
+{
+  "id": "puzzle-005",
+  "title": "Double Trouble",
+  "intro": "Friday. Leo is off to school and Maya to the cafe, on the same street, at the same time. A taxi is coming down Main Street, and a van turns in at the corner.",
+  "maxTicks": 40,
+  "map": [
+    "###########v....t..MMMMp",
+    "###########v.t.....MMdMp",
+    "###########v...........p",
+    "###########v...t...t...p",
+    "HHHH.......v.....t...t.p",
+    "HHHH.....t.v.t........tp",
+    "HHdHppp....v......ppp..p",
+    "sssssssssssvssssssssssss",
+    "=======z=========z======",
+    "=======z=========z======",
+    "ssssssssssssssssssssssss",
+    "########CdC###QdQ#######",
+    "########CCC###QQQ#######"
+  ],
+  "nodes": [
+    {
+      "id": "s2_7",
+      "x": 2,
+      "y": 7
+    },
+    {
+      "id": "s3_7",
+      "x": 3,
+      "y": 7
+    },
+    {
+      "id": "s4_7",
+      "x": 4,
+      "y": 7
+    },
+    {
+      "id": "s5_7",
+      "x": 5,
+      "y": 7
+    },
+    {
+      "id": "s6_7",
+      "x": 6,
+      "y": 7
+    },
+    {
+      "id": "s7_7",
+      "x": 7,
+      "y": 7
+    },
+    {
+      "id": "x7_8",
+      "x": 7,
+      "y": 8
+    },
+    {
+      "id": "x7_9",
+      "x": 7,
+      "y": 9
+    },
+    {
+      "id": "s7_10",
+      "x": 7,
+      "y": 10
+    },
+    {
+      "id": "s8_10",
+      "x": 8,
+      "y": 10
+    },
+    {
+      "id": "s9_10",
+      "x": 9,
+      "y": 10
+    },
+    {
+      "id": "s4_6",
+      "x": 4,
+      "y": 6
+    },
+    {
+      "id": "s5_6",
+      "x": 5,
+      "y": 6
+    },
+    {
+      "id": "s6_6",
+      "x": 6,
+      "y": 6
+    },
+    {
+      "id": "s23_0",
+      "x": 23,
+      "y": 0
+    },
+    {
+      "id": "s23_1",
+      "x": 23,
+      "y": 1
+    },
+    {
+      "id": "s23_2",
+      "x": 23,
+      "y": 2
+    },
+    {
+      "id": "s23_3",
+      "x": 23,
+      "y": 3
+    },
+    {
+      "id": "s23_4",
+      "x": 23,
+      "y": 4
+    },
+    {
+      "id": "s23_5",
+      "x": 23,
+      "y": 5
+    },
+    {
+      "id": "s23_6",
+      "x": 23,
+      "y": 6
+    },
+    {
+      "id": "s23_7",
+      "x": 23,
+      "y": 7
+    },
+    {
+      "id": "s22_7",
+      "x": 22,
+      "y": 7
+    },
+    {
+      "id": "s21_7",
+      "x": 21,
+      "y": 7
+    },
+    {
+      "id": "s20_7",
+      "x": 20,
+      "y": 7
+    },
+    {
+      "id": "s19_7",
+      "x": 19,
+      "y": 7
+    },
+    {
+      "id": "s18_7",
+      "x": 18,
+      "y": 7
+    },
+    {
+      "id": "s17_7",
+      "x": 17,
+      "y": 7
+    },
+    {
+      "id": "x17_8",
+      "x": 17,
+      "y": 8
+    },
+    {
+      "id": "x17_9",
+      "x": 17,
+      "y": 9
+    },
+    {
+      "id": "s17_10",
+      "x": 17,
+      "y": 10
+    },
+    {
+      "id": "s16_10",
+      "x": 16,
+      "y": 10
+    },
+    {
+      "id": "s15_10",
+      "x": 15,
+      "y": 10
+    },
+    {
+      "id": "s20_6",
+      "x": 20,
+      "y": 6
+    },
+    {
+      "id": "s19_6",
+      "x": 19,
+      "y": 6
+    },
+    {
+      "id": "s18_6",
+      "x": 18,
+      "y": 6
+    },
+    {
+      "id": "r0_9",
+      "x": 0,
+      "y": 9
+    },
+    {
+      "id": "r1_9",
+      "x": 1,
+      "y": 9
+    },
+    {
+      "id": "r2_9",
+      "x": 2,
+      "y": 9
+    },
+    {
+      "id": "r3_9",
+      "x": 3,
+      "y": 9
+    },
+    {
+      "id": "r4_9",
+      "x": 4,
+      "y": 9
+    },
+    {
+      "id": "r5_9",
+      "x": 5,
+      "y": 9
+    },
+    {
+      "id": "r6_9",
+      "x": 6,
+      "y": 9
+    },
+    {
+      "id": "r8_9",
+      "x": 8,
+      "y": 9
+    },
+    {
+      "id": "r9_9",
+      "x": 9,
+      "y": 9
+    },
+    {
+      "id": "r10_9",
+      "x": 10,
+      "y": 9
+    },
+    {
+      "id": "j11_9",
+      "x": 11,
+      "y": 9
+    },
+    {
+      "id": "r12_9",
+      "x": 12,
+      "y": 9
+    },
+    {
+      "id": "r13_9",
+      "x": 13,
+      "y": 9
+    },
+    {
+      "id": "r14_9",
+      "x": 14,
+      "y": 9
+    },
+    {
+      "id": "r15_9",
+      "x": 15,
+      "y": 9
+    },
+    {
+      "id": "r16_9",
+      "x": 16,
+      "y": 9
+    },
+    {
+      "id": "r18_9",
+      "x": 18,
+      "y": 9
+    },
+    {
+      "id": "r19_9",
+      "x": 19,
+      "y": 9
+    },
+    {
+      "id": "r20_9",
+      "x": 20,
+      "y": 9
+    },
+    {
+      "id": "r21_9",
+      "x": 21,
+      "y": 9
+    },
+    {
+      "id": "r22_9",
+      "x": 22,
+      "y": 9
+    },
+    {
+      "id": "r23_9",
+      "x": 23,
+      "y": 9
+    },
+    {
+      "id": "v11_0",
+      "x": 11,
+      "y": 0
+    },
+    {
+      "id": "v11_1",
+      "x": 11,
+      "y": 1
+    },
+    {
+      "id": "v11_2",
+      "x": 11,
+      "y": 2
+    },
+    {
+      "id": "v11_3",
+      "x": 11,
+      "y": 3
+    },
+    {
+      "id": "v11_4",
+      "x": 11,
+      "y": 4
+    },
+    {
+      "id": "v11_5",
+      "x": 11,
+      "y": 5
+    },
+    {
+      "id": "v11_6",
+      "x": 11,
+      "y": 6
+    },
+    {
+      "id": "v11_7",
+      "x": 11,
+      "y": 7
+    },
+    {
+      "id": "v11_8",
+      "x": 11,
+      "y": 8
+    }
+  ],
+  "edges": [
+    {
+      "chain": [
+        "s2_7",
+        "s3_7",
+        "s4_7",
+        "s5_7",
+        "s6_7",
+        "s7_7",
+        "x7_8",
+        "x7_9",
+        "s7_10",
+        "s8_10",
+        "s9_10"
+      ],
+      "modes": [
+        "foot"
+      ]
+    },
+    {
+      "chain": [
+        "s4_7",
+        "s4_6",
+        "s5_6",
+        "s6_6",
+        "s6_7"
+      ],
+      "modes": [
+        "foot"
+      ]
+    },
+    {
+      "chain": [
+        "s23_0",
+        "s23_1",
+        "s23_2",
+        "s23_3",
+        "s23_4",
+        "s23_5",
+        "s23_6",
+        "s23_7",
+        "s22_7",
+        "s21_7",
+        "s20_7",
+        "s19_7",
+        "s18_7",
+        "s17_7",
+        "x17_8",
+        "x17_9",
+        "s17_10",
+        "s16_10",
+        "s15_10"
+      ],
+      "modes": [
+        "foot"
+      ]
+    },
+    {
+      "chain": [
+        "s20_7",
+        "s20_6",
+        "s19_6",
+        "s18_6",
+        "s18_7"
+      ],
+      "modes": [
+        "foot"
+      ]
+    },
+    {
+      "chain": [
+        "r0_9",
+        "r1_9",
+        "r2_9",
+        "r3_9",
+        "r4_9",
+        "r5_9",
+        "r6_9"
+      ],
+      "modes": [
+        "car"
+      ],
+      "oneWay": true
+    },
+    {
+      "chain": [
+        "r6_9",
+        "x7_9"
+      ],
+      "modes": [
+        "car"
+      ],
+      "oneWay": true,
+      "signal": "light_a"
+    },
+    {
+      "chain": [
+        "x7_9",
+        "r8_9",
+        "r9_9",
+        "r10_9",
+        "j11_9",
+        "r12_9",
+        "r13_9",
+        "r14_9",
+        "r15_9",
+        "r16_9"
+      ],
+      "modes": [
+        "car"
+      ],
+      "oneWay": true
+    },
+    {
+      "chain": [
+        "r16_9",
+        "x17_9"
+      ],
+      "modes": [
+        "car"
+      ],
+      "oneWay": true,
+      "signal": "light_b"
+    },
+    {
+      "chain": [
+        "x17_9",
+        "r18_9",
+        "r19_9",
+        "r20_9",
+        "r21_9",
+        "r22_9",
+        "r23_9"
+      ],
+      "modes": [
+        "car"
+      ],
+      "oneWay": true
+    },
+    {
+      "chain": [
+        "v11_0",
+        "v11_1",
+        "v11_2",
+        "v11_3",
+        "v11_4",
+        "v11_5",
+        "v11_6",
+        "v11_7",
+        "v11_8",
+        "j11_9"
+      ],
+      "modes": [
+        "car"
+      ],
+      "oneWay": true
+    }
+  ],
+  "landmarks": [
+    {
+      "id": "crossing_a",
+      "node": "x7_9",
+      "label": "Leo's crosswalk"
+    },
+    {
+      "id": "crossing_b",
+      "node": "x17_9",
+      "label": "Maya's crosswalk"
+    },
+    {
+      "id": "corner",
+      "node": "j11_9",
+      "label": "the corner"
+    }
+  ],
+  "actors": [
+    {
+      "id": "maya",
+      "kind": "pedestrian",
+      "label": "Maya",
+      "start": "s23_0",
+      "destination": "s15_10"
+    },
+    {
+      "id": "leo",
+      "kind": "pedestrian",
+      "label": "Leo",
+      "start": "s2_7",
+      "destination": "s9_10"
+    },
+    {
+      "id": "taxi",
+      "kind": "car",
+      "label": "the taxi",
+      "start": "r0_9",
+      "destination": "r23_9"
+    },
+    {
+      "id": "van",
+      "kind": "car",
+      "label": "the van",
+      "start": "v11_0",
+      "destination": "r23_9"
+    }
+  ],
+  "protagonist": "maya",
+  "objects": [
+    {
+      "id": "light_a",
+      "kind": "traffic_light",
+      "label": "Light A (Leo's crosswalk)",
+      "tile": {
+        "x": 6,
+        "y": 10
+      },
+      "cycle": {
+        "period": 8,
+        "greenTicks": 5,
+        "offset": 1
+      },
+      "modifications": [
+        {
+          "id": "shift_1",
+          "label": "+1s",
+          "description": "Run the light's cycle 1 second ahead.",
+          "cycle": {
+            "period": 8,
+            "greenTicks": 5,
+            "offset": 2
+          }
+        },
+        {
+          "id": "shift_2",
+          "label": "+2s",
+          "description": "Run the light's cycle 2 seconds ahead.",
+          "cycle": {
+            "period": 8,
+            "greenTicks": 5,
+            "offset": 3
+          }
+        },
+        {
+          "id": "shift_3",
+          "label": "+3s",
+          "description": "Run the light's cycle 3 seconds ahead.",
+          "cycle": {
+            "period": 8,
+            "greenTicks": 5,
+            "offset": 4
+          }
+        },
+        {
+          "id": "shift_4",
+          "label": "+4s",
+          "description": "Run the light's cycle 4 seconds ahead.",
+          "cycle": {
+            "period": 8,
+            "greenTicks": 5,
+            "offset": 5
+          }
+        },
+        {
+          "id": "shift_5",
+          "label": "+5s",
+          "description": "Run the light's cycle 5 seconds ahead.",
+          "cycle": {
+            "period": 8,
+            "greenTicks": 5,
+            "offset": 6
+          }
+        },
+        {
+          "id": "shift_6",
+          "label": "+6s",
+          "description": "Run the light's cycle 6 seconds ahead.",
+          "cycle": {
+            "period": 8,
+            "greenTicks": 5,
+            "offset": 7
+          }
+        },
+        {
+          "id": "shift_7",
+          "label": "+7s",
+          "description": "Run the light's cycle 7 seconds ahead.",
+          "cycle": {
+            "period": 8,
+            "greenTicks": 5,
+            "offset": 0
+          }
+        }
+      ]
+    },
+    {
+      "id": "light_b",
+      "kind": "traffic_light",
+      "label": "Light B (Maya's crosswalk)",
+      "tile": {
+        "x": 18,
+        "y": 10
+      },
+      "cycle": {
+        "period": 8,
+        "greenTicks": 5,
+        "offset": 1
+      },
+      "modifications": [
+        {
+          "id": "shift_1",
+          "label": "+1s",
+          "description": "Run the light's cycle 1 second ahead.",
+          "cycle": {
+            "period": 8,
+            "greenTicks": 5,
+            "offset": 2
+          }
+        },
+        {
+          "id": "shift_2",
+          "label": "+2s",
+          "description": "Run the light's cycle 2 seconds ahead.",
+          "cycle": {
+            "period": 8,
+            "greenTicks": 5,
+            "offset": 3
+          }
+        },
+        {
+          "id": "shift_3",
+          "label": "+3s",
+          "description": "Run the light's cycle 3 seconds ahead.",
+          "cycle": {
+            "period": 8,
+            "greenTicks": 5,
+            "offset": 4
+          }
+        },
+        {
+          "id": "shift_4",
+          "label": "+4s",
+          "description": "Run the light's cycle 4 seconds ahead.",
+          "cycle": {
+            "period": 8,
+            "greenTicks": 5,
+            "offset": 5
+          }
+        },
+        {
+          "id": "shift_5",
+          "label": "+5s",
+          "description": "Run the light's cycle 5 seconds ahead.",
+          "cycle": {
+            "period": 8,
+            "greenTicks": 5,
+            "offset": 6
+          }
+        },
+        {
+          "id": "shift_6",
+          "label": "+6s",
+          "description": "Run the light's cycle 6 seconds ahead.",
+          "cycle": {
+            "period": 8,
+            "greenTicks": 5,
+            "offset": 7
+          }
+        },
+        {
+          "id": "shift_7",
+          "label": "+7s",
+          "description": "Run the light's cycle 7 seconds ahead.",
+          "cycle": {
+            "period": 8,
+            "greenTicks": 5,
+            "offset": 0
+          }
+        }
+      ]
+    },
+    {
+      "id": "barrier",
+      "kind": "obstacle",
+      "appearance": "barrier",
+      "label": "Road barrier",
+      "tile": {
+        "x": 13,
+        "y": 4
+      },
+      "modifications": [
+        {
+          "id": "leo_sidewalk",
+          "label": "Leo's sidewalk",
+          "description": "Put it on Leo's sidewalk, in front of the little plaza.",
+          "tile": {
+            "x": 5,
+            "y": 7
+          }
+        },
+        {
+          "id": "maya_sidewalk",
+          "label": "Maya's sidewalk",
+          "description": "Put it on Maya's sidewalk, in front of the garden.",
+          "tile": {
+            "x": 19,
+            "y": 7
+          }
+        },
+        {
+          "id": "main_street",
+          "label": "Main Street (west)",
+          "description": "Put it across Main Street at the west end.",
+          "tile": {
+            "x": 3,
+            "y": 9
+          }
+        },
+        {
+          "id": "van_road",
+          "label": "the van's road",
+          "description": "Put it across the side road the van comes down.",
+          "tile": {
+            "x": 11,
+            "y": 4
+          }
+        }
+      ]
+    }
+  ]
+}

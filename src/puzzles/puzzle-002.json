@@ -410,9 +410,29 @@
       },
       "modifications": [
         {
-          "id": "quick_red",
-          "label": "Quick red",
-          "description": "A short red: the light turns red at t=12 and green again one second later.",
+          "id": "shift_1",
+          "label": "+1s",
+          "description": "Run the light's cycle 1 second ahead.",
+          "cycle": {
+            "period": 8,
+            "greenTicks": 5,
+            "offset": 1
+          }
+        },
+        {
+          "id": "shift_2",
+          "label": "+2s",
+          "description": "Run the light's cycle 2 seconds ahead.",
+          "cycle": {
+            "period": 8,
+            "greenTicks": 5,
+            "offset": 2
+          }
+        },
+        {
+          "id": "shift_3",
+          "label": "+3s",
+          "description": "Run the light's cycle 3 seconds ahead.",
           "cycle": {
             "period": 8,
             "greenTicks": 5,
@@ -420,13 +440,43 @@
           }
         },
         {
-          "id": "long_red",
-          "label": "Long red",
-          "description": "A long red: red from t=12 to t=14, green again at t=15.",
+          "id": "shift_4",
+          "label": "+4s",
+          "description": "Run the light's cycle 4 seconds ahead.",
           "cycle": {
             "period": 8,
             "greenTicks": 5,
-            "offset": 1
+            "offset": 4
+          }
+        },
+        {
+          "id": "shift_5",
+          "label": "+5s",
+          "description": "Run the light's cycle 5 seconds ahead.",
+          "cycle": {
+            "period": 8,
+            "greenTicks": 5,
+            "offset": 5
+          }
+        },
+        {
+          "id": "shift_6",
+          "label": "+6s",
+          "description": "Run the light's cycle 6 seconds ahead.",
+          "cycle": {
+            "period": 8,
+            "greenTicks": 5,
+            "offset": 6
+          }
+        },
+        {
+          "id": "shift_7",
+          "label": "+7s",
+          "description": "Run the light's cycle 7 seconds ahead.",
+          "cycle": {
+            "period": 8,
+            "greenTicks": 5,
+            "offset": 7
           }
         }
       ]
@@ -443,8 +493,8 @@
       "modifications": [
         {
           "id": "by_the_plaza",
-          "label": "Block the sidewalk by the plaza",
-          "description": "Leo steps around it through the plaza (+2 steps).",
+          "label": "by the plaza",
+          "description": "Put it on the sidewalk in front of the plaza.",
           "tile": {
             "x": 8,
             "y": 7
@@ -452,8 +502,8 @@
         },
         {
           "id": "by_the_flowers",
-          "label": "Block the sidewalk by the flower beds",
-          "description": "Leo walks the long way around the flower beds (+4 steps).",
+          "label": "by the flower beds",
+          "description": "Put it on the sidewalk in front of the flower beds.",
           "tile": {
             "x": 11,
             "y": 7

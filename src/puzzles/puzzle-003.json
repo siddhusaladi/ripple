@@ -409,9 +409,19 @@
       },
       "modifications": [
         {
-          "id": "shorter_red",
-          "label": "Shorter red for the van",
-          "description": "The van's light turns green two seconds sooner (t=6).",
+          "id": "shift_1",
+          "label": "+1s",
+          "description": "Run the light's cycle 1 second ahead.",
+          "cycle": {
+            "period": 8,
+            "greenTicks": 4,
+            "offset": 1
+          }
+        },
+        {
+          "id": "shift_2",
+          "label": "+2s",
+          "description": "Run the light's cycle 2 seconds ahead.",
           "cycle": {
             "period": 8,
             "greenTicks": 4,
@@ -419,13 +429,53 @@
           }
         },
         {
-          "id": "longer_red",
-          "label": "Longer red for the van",
-          "description": "The van waits two seconds longer (green at t=10).",
+          "id": "shift_3",
+          "label": "+3s",
+          "description": "Run the light's cycle 3 seconds ahead.",
+          "cycle": {
+            "period": 8,
+            "greenTicks": 4,
+            "offset": 3
+          }
+        },
+        {
+          "id": "shift_4",
+          "label": "+4s",
+          "description": "Run the light's cycle 4 seconds ahead.",
+          "cycle": {
+            "period": 8,
+            "greenTicks": 4,
+            "offset": 4
+          }
+        },
+        {
+          "id": "shift_5",
+          "label": "+5s",
+          "description": "Run the light's cycle 5 seconds ahead.",
+          "cycle": {
+            "period": 8,
+            "greenTicks": 4,
+            "offset": 5
+          }
+        },
+        {
+          "id": "shift_6",
+          "label": "+6s",
+          "description": "Run the light's cycle 6 seconds ahead.",
           "cycle": {
             "period": 8,
             "greenTicks": 4,
             "offset": 6
+          }
+        },
+        {
+          "id": "shift_7",
+          "label": "+7s",
+          "description": "Run the light's cycle 7 seconds ahead.",
+          "cycle": {
+            "period": 8,
+            "greenTicks": 4,
+            "offset": 7
           }
         }
       ]
@@ -442,8 +492,8 @@
       "modifications": [
         {
           "id": "on_the_sidewalk",
-          "label": "Block Rosa's sidewalk",
-          "description": "Rosa steps around it through the little garden (+2 steps).",
+          "label": "Rosa's sidewalk",
+          "description": "Put it on the sidewalk by the little garden.",
           "tile": {
             "x": 19,
             "y": 7
@@ -451,8 +501,8 @@
         },
         {
           "id": "on_her_path",
-          "label": "Block Rosa's garden path",
-          "description": "Right outside Rosa's door.",
+          "label": "Rosa's garden path",
+          "description": "Put it on the path right outside Rosa's door.",
           "tile": {
             "x": 22,
             "y": 5
@@ -460,8 +510,8 @@
         },
         {
           "id": "on_the_road",
-          "label": "Block the taxi's road",
-          "description": "Close Main Street west of the junction.",
+          "label": "Main Street (west)",
+          "description": "Put it across Main Street, west of the junction.",
           "tile": {
             "x": 7,
             "y": 9

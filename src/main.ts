@@ -2,13 +2,14 @@
 import Phaser from "phaser";
 import { barksFor } from "./game/barks";
 import { GOAL_TEXT, LEVELS, heroName, scoreRun, starText, unlockedCount, type Level } from "./game/campaign";
-import { loadBest, loadLastLevel, saveBest, saveLastLevel } from "./game/progress";
+import { loadBest, loadLastLevel, loadPlanner, saveBest, saveLastLevel, savePlanner } from "./game/progress";
 import { GameScene } from "./game/GameScene";
 import { Sfx } from "./game/sfx";
 import { TILE, labelAnchors } from "./game/sprites";
 import { TimelineController } from "./game/TimelineController";
 import type { SimEvent } from "./simulation/types";
 import { Bubbles } from "./ui/bubbles";
+import { PlanLayer } from "./ui/planLayer";
 import { Controls } from "./ui/controls";
 import "./ui/style.css";
 
@@ -25,6 +26,7 @@ const puzzle = level.puzzle;
 const timeline = new TimelineController(puzzle, level.maxEdits);
 const sfx = new Sfx();
 let best = loadBest();
+let planners = loadPlanner();
 
 // Size the stage to the map so the canvas fills it without letterboxing.
 document.querySelector<HTMLElement>("#stage")!.style.aspectRatio = `${puzzle.map[0]!.length} / ${puzzle.map.length}`;
@@ -51,6 +53,28 @@ clock.className = "clock";
 overlay.append(banner, clock);
 stage.append(overlay);
 const bubbles = new Bubbles(overlay, cols, rows);
+const planLayer = new PlanLayer(overlay, cols, rows);
+let planOn = true;
+
+// Clue signposts: click a "?" to read it.
+for (const clue of level.clues) {
+  const pin = document.createElement("button");
+  pin.className = "clue";
+  pin.textContent = "?";
+  pin.title = "Clue";
+  pin.style.left = `${((clue.x + 0.5) / cols) * 100}%`;
+  pin.style.top = `${((clue.y + 0.5) / rows) * 100}%`;
+  const note = document.createElement("div");
+  note.className = "clue-note";
+  note.textContent = clue.text;
+  note.hidden = true;
+  pin.addEventListener("click", () => {
+    note.hidden = !note.hidden;
+    pin.blur();
+  });
+  pin.append(note);
+  overlay.append(pin);
+}
 
 // Level intro card: the day's story, shown until the first run starts.
 const intro = document.createElement("div");
@@ -118,6 +142,12 @@ const controls = new Controls(
     },
     perfect: level.perfect,
     next: levelNumber < LEVELS.length ? { label: `Next: ${LEVELS[levelNumber]!.day} →`, href: `?level=${levelNumber + 1}` } : null,
+    par: level.par,
+    planner: () => planners.has(puzzle.id),
+    onPlanner: () => {
+      planners = savePlanner(puzzle.id);
+      renderMenu();
+    },
   },
 );
 
@@ -131,6 +161,7 @@ scene = new GameScene(timeline, {
   onFrame: () => {
     if (timeline.runsStarted > 0) intro.hidden = true;
     controls.render();
+    planLayer.update(timeline, planOn);
     bubbles.update(performance.now(), (id) => {
       const pose = timeline.actorPose(id);
       return { x: pose.x, y: pose.y, visible: timeline.phase !== "ready" };
@@ -155,7 +186,9 @@ function renderMenu(): void {
     const stars = best[l.puzzle.id] ?? 0;
     const current = i + 1 === levelNumber ? " current" : "";
     if (i >= open) return `<li class="day locked"><span class="day-name">${l.day}</span><span class="day-title">🔒 Save someone on ${LEVELS[i - 1]!.day} first</span></li>`;
-    return `<li><a class="day${current}" href="?level=${i + 1}"><span class="day-name">${l.day}</span><span class="day-title">${l.puzzle.title}</span><span class="day-stars">${starText(stars)}</span></a></li>`;
+    const badge = planners.has(l.puzzle.id) ? " 🧠" : "";
+    const changes = l.maxEdits > 1 ? ` · ${l.maxEdits} changes` : "";
+    return `<li><a class="day${current}" href="?level=${i + 1}"><span class="day-name">${l.day}</span><span class="day-title">${l.puzzle.title}${changes}</span><span class="day-stars">${starText(stars)}${badge}</span></a></li>`;
   });
   menu.innerHTML = `
     <div class="menu-card" role="dialog" aria-label="The week">
@@ -163,7 +196,10 @@ function renderMenu(): void {
       <p>Every morning, someone in Ripple Town is about to have a very bad day. You can't stop time,
       but you can nudge the world before it starts: retime a light, move a trash can, drop a crate.
       Then watch the ripples.</p>
-      <ol class="days">${days.join("")}<li class="day soon"><span class="day-name">Friday</span><span class="day-title">Coming soon…</span></li></ol>
+      <p class="menu-tip">Don't guess: the <b>plan view</b> shows everyone's route and when they'd reach each
+      crossing, the light strips show every second of every light, and the <b>?</b> signs hold clues.
+      Solve a day within its par to earn 🧠.</p>
+      <ol class="days">${days.join("")}<li class="day soon"><span class="day-name">Weekend</span><span class="day-title">Coming soon…</span></li></ol>
       <button class="primary" data-close>Play ${level.day} →</button>
     </div>`;
   menu.querySelector<HTMLButtonElement>("[data-close]")!.addEventListener("click", () => toggleMenu(false));
@@ -184,6 +220,25 @@ window.addEventListener("keydown", (e) => {
 renderMenu();
 // Open on the title screen unless a day was asked for in the URL.
 toggleMenu(!params.has("level"));
+
+// Plan view toggle (also P): routes, crossing times, before each replay.
+const planButton = document.querySelector<HTMLButtonElement>("#plan")!;
+const showPlan = (): void => {
+  planButton.textContent = planOn ? "🗺 Plan on" : "🗺 Plan off";
+  scene?.setPlanVisible(planOn);
+};
+planButton.addEventListener("click", () => {
+  planOn = !planOn;
+  showPlan();
+  planButton.blur();
+});
+window.addEventListener("keydown", (e) => {
+  if (e.key === "p" || e.key === "P") {
+    planOn = !planOn;
+    showPlan();
+  }
+});
+showPlan();
 
 // Sound toggle (also M). Sounds start only after a click or key press, as browsers require.
 const mute = document.querySelector<HTMLButtonElement>("#mute")!;

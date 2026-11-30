@@ -3,7 +3,7 @@
 // docs/campaign-spec.md. One edge per tick; collisions when two actors end a tick on one node.
 import { describe, expect, it } from "vitest";
 import { runSimulation, type Intervention, type SimulationResult } from "../../src/simulation";
-import { PUZZLE_002, PUZZLE_003, PUZZLE_004 } from "../../src/puzzles";
+import { PUZZLE_002, PUZZLE_003, PUZZLE_004, PUZZLE_005 } from "../../src/puzzles";
 
 const ticks = (r: SimulationResult, type: string, actorId: string): number[] =>
   r.events.filter((e) => e.type === type && "actorId" in e && e.actorId === actorId).map((e) => e.tick);
@@ -25,7 +25,7 @@ describe("Puzzle 002 'The Second Car' (Leo, taxi, van)", () => {
   });
 
   it("quick red: taxi waits at 12 only and crosses at 13, the van at 14; nobody collides", () => {
-    const r = runSimulation(PUZZLE_002, edit("traffic_light", "quick_red"));
+    const r = runSimulation(PUZZLE_002, edit("traffic_light", "shift_3"));
     expect(ticks(r, "waited_at_signal", "taxi")).toEqual([12]);
     expect(ticks(r, "entered_landmark", "taxi")).toEqual([13]);
     expect(ticks(r, "entered_landmark", "van")).toEqual([14]);
@@ -35,7 +35,7 @@ describe("Puzzle 002 'The Second Car' (Leo, taxi, van)", () => {
   });
 
   it("long red: the waiting taxi is rear-ended by the van at t=13; Leo is safe", () => {
-    const r = runSimulation(PUZZLE_002, edit("traffic_light", "long_red"));
+    const r = runSimulation(PUZZLE_002, edit("traffic_light", "shift_1"));
     expect(collisions(r)).toEqual([[13, "r13_9", "taxi+van"]]);
     expect(r.events.some((e) => e.type === "died")).toBe(false);
     expect(ticks(r, "arrived", "leo")).toEqual([16]);
@@ -70,7 +70,7 @@ describe("Puzzle 003 'Fender Bender' (Rosa, taxi, van)", () => {
   });
 
   it("shorter red for the van: van and taxi meet at the junction at t=6; Rosa is safe", () => {
-    const r = runSimulation(PUZZLE_003, edit("corner_light", "shorter_red"));
+    const r = runSimulation(PUZZLE_003, edit("corner_light", "shift_2"));
     expect(collisions(r)).toEqual([[6, "j10_9", "taxi+van"]]);
     expect(r.events.some((e) => e.type === "died")).toBe(false);
     expect(ticks(r, "arrived", "rosa")).toEqual([15]);
@@ -78,7 +78,7 @@ describe("Puzzle 003 'Fender Bender' (Rosa, taxi, van)", () => {
   });
 
   it("longer red for the van changes nothing for Rosa", () => {
-    const r = runSimulation(PUZZLE_003, edit("corner_light", "longer_red"));
+    const r = runSimulation(PUZZLE_003, edit("corner_light", "shift_6"));
     expect(ticks(r, "waited_at_signal", "van")).toEqual([6, 7, 8, 9]);
     expect(collisions(r)).toEqual([[12, "x16_9", "rosa+taxi"]]);
   });
@@ -145,5 +145,109 @@ describe("Puzzle 004 'Rush Hour' (Maya, taxi, cyclist; two changes)", () => {
     const r = runSimulation(PUZZLE_004, [LIGHT, edit("crate", "at_the_gate")]);
     expect(ticks(r, "no_route", "cyclist")).toEqual([0]);
     expect(collisions(r)).toEqual([]);
+  });
+});
+
+// Session 6: light dials (+1..+7 s) and Friday. Derivations in docs/campaign-spec.md.
+
+describe("Tuesday's light dial", () => {
+  // Taxi first tries the light at 12, the van at 14 (it reaches the stop line at 13).
+  // green iff (t + k) mod 8 < 5. Taxi enters at T = first green >= 12; a taxi still waiting at 13
+  // is rear-ended by the arriving van.
+  it.each([
+    ["shift_1", 15, [[13, "r13_9", "taxi+van"]], true],
+    ["shift_2", 14, [[13, "r13_9", "taxi+van"]], true],
+    ["shift_3", 13, [], true],
+    ["shift_4", 12, [[12, "x14_9", "leo+taxi"]], false],
+    ["shift_5", 12, [[12, "x14_9", "leo+taxi"]], false],
+    ["shift_6", 12, [[12, "x14_9", "leo+taxi"]], false],
+    ["shift_7", 12, [[12, "x14_9", "leo+taxi"]], false],
+  ] as const)("%s: taxi would cross at %i", (mod, taxiCross, firstCollisions, leoSafe) => {
+    const r = runSimulation(PUZZLE_002, edit("traffic_light", mod));
+    const crashes = collisions(r);
+    expect(crashes.slice(0, firstCollisions.length)).toEqual(firstCollisions);
+    expect(r.success).toBe(leoSafe);
+    if (crashes.length === 0) expect(ticks(r, "entered_landmark", "taxi")).toEqual([taxiCross]);
+  });
+});
+
+describe("Wednesday's corner light dial", () => {
+  // The van first tries to enter the junction at 6, the tick the taxi is there.
+  // green iff (t + k) mod 8 < 4: k = 2..5 are green at 6 (bump); 1 -> 7, 6 -> 10, 7 -> 9.
+  it.each([
+    ["shift_1", 7, false],
+    ["shift_2", 6, true],
+    ["shift_3", 6, true],
+    ["shift_4", 6, true],
+    ["shift_5", 6, true],
+    ["shift_6", 10, false],
+    ["shift_7", 9, false],
+  ] as const)("%s: the van enters the junction at %i", (mod, vanJunction, bump) => {
+    const r = runSimulation(PUZZLE_003, edit("corner_light", mod));
+    expect(ticks(r, "entered_landmark", "van")[0]).toBe(vanJunction);
+    expect(collisions(r)[0]).toEqual(bump ? [6, "j10_9", "taxi+van"] : [12, "x16_9", "rosa+taxi"]);
+    expect(r.success).toBe(bump);
+  });
+});
+
+describe("Puzzle 005 'Double Trouble' (Maya and Leo; taxi and van; two lights; two changes)", () => {
+  const A = (k: number) => edit("light_a", `shift_${k}`);
+  const B = (k: number) => edit("light_b", `shift_${k}`);
+
+  it("original: the taxi hits Leo at A (t=7) and the van hits Maya at B (t=15)", () => {
+    const r = runSimulation(PUZZLE_005, null);
+    expect(collisions(r)).toEqual([[7, "x7_9", "leo+taxi"], [15, "x17_9", "maya+van"]]);
+    expect(ticks(r, "entered_landmark", "van")).toEqual([9, 15]); // corner, then crosswalk B
+  });
+
+  it("light A: only +5, +6, +7 are red at 7; the taxi then crosses A at 10, 9, 8", () => {
+    for (const [k, cross] of [[5, 10], [6, 9], [7, 8]] as const) {
+      const r = runSimulation(PUZZLE_005, [A(k), B(7)]);
+      expect(ticks(r, "entered_landmark", "taxi")[0]).toBe(cross);
+    }
+    for (const k of [1, 2, 3, 4]) expect(collisions(runSimulation(PUZZLE_005, A(k)))[0]).toEqual([7, "x7_9", "leo+taxi"]);
+  });
+
+  it("light B: only +5, +6, +7 are red at 15; the van then crosses B at 18, 17, 16", () => {
+    for (const [k, cross] of [[5, 18], [6, 17], [7, 16]] as const) {
+      const r = runSimulation(PUZZLE_005, [A(6), B(k)]);
+      expect(ticks(r, "entered_landmark", "van")).toEqual([9, cross]);
+    }
+  });
+
+  it("A +7 with B +5: the taxi reaches the stop line at 17 while the van still waits there: rear-end", () => {
+    const r = runSimulation(PUZZLE_005, [A(7), B(5)]);
+    expect(collisions(r)).toEqual([[17, "r16_9", "taxi+van"]]);
+    expect(r.success).toBe(true);
+  });
+
+  it("A +6 with B +6: both lights hold the right car for just long enough; no collisions", () => {
+    const r = runSimulation(PUZZLE_005, [A(6), B(6)]);
+    expect(collisions(r)).toEqual([]);
+    expect(ticks(r, "arrived", "maya")).toEqual([18]);
+    expect(ticks(r, "arrived", "leo")).toEqual([10]);
+  });
+
+  it("barrier on Leo's sidewalk (+2: Leo crosses at 9) with B +7: the taxi follows the van out as it leaves", () => {
+    const r = runSimulation(PUZZLE_005, [edit("barrier", "leo_sidewalk"), B(7)]);
+    expect(ticks(r, "entered_landmark", "leo")).toEqual([9]);
+    expect(collisions(r)).toEqual([]);
+    expect(ticks(r, "entered_landmark", "taxi")).toEqual([7, 11, 17]);
+  });
+
+  it("barrier on Leo's sidewalk with B +6: the van is still waiting when the taxi arrives at 16", () => {
+    expect(collisions(runSimulation(PUZZLE_005, [edit("barrier", "leo_sidewalk"), B(6)]))).toEqual([[16, "r16_9", "taxi+van"]]);
+  });
+
+  it("barrier on Maya's sidewalk (+2: Maya crosses at 17) with A +5: the taxi crosses B at 23 after waiting", () => {
+    const r = runSimulation(PUZZLE_005, [edit("barrier", "maya_sidewalk"), A(5)]);
+    expect(ticks(r, "entered_landmark", "maya")).toEqual([17]);
+    expect(collisions(r)).toEqual([]);
+    expect(ticks(r, "waited_at_signal", "taxi")).toEqual([7, 8, 9, 20, 21, 22]);
+  });
+
+  it("closing Main Street or the van's road strands that car", () => {
+    expect(ticks(runSimulation(PUZZLE_005, [edit("barrier", "main_street"), B(7)]), "no_route", "taxi")).toEqual([0]);
+    expect(ticks(runSimulation(PUZZLE_005, [edit("barrier", "van_road"), A(7)]), "no_route", "van")).toEqual([0]);
   });
 });

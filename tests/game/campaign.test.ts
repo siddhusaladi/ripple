@@ -19,14 +19,14 @@ describe("campaign scoring", () => {
   });
 
   it("Tuesday: the rear-end is two stars, the clean options three, the long detour zero", () => {
-    expect(stars(1, [e("traffic_light", "quick_red")])).toBe(3);
-    expect(stars(1, [e("traffic_light", "long_red")])).toBe(2);
+    expect(stars(1, [e("traffic_light", "shift_3")])).toBe(3);
+    expect(stars(1, [e("traffic_light", "shift_1")])).toBe(2);
     expect(stars(1, [e("trash_can", "by_the_plaza")])).toBe(3);
     expect(stars(1, [e("trash_can", "by_the_flowers")])).toBe(0);
   });
 
   it("Wednesday: the fender bender and the road closure are two stars; Rosa's detour is three", () => {
-    expect(stars(2, [e("corner_light", "shorter_red")])).toBe(2);
+    expect(stars(2, [e("corner_light", "shift_2")])).toBe(2);
     expect(stars(2, [e("barrier", "on_the_road")])).toBe(2);
     expect(stars(2, [e("barrier", "on_the_sidewalk")])).toBe(3);
     expect(stars(2, [e("barrier", "on_her_path")])).toBe(0);
@@ -55,6 +55,30 @@ describe("unlocking", () => {
     expect(unlockedCount({})).toBe(1);
     expect(unlockedCount({ "puzzle-001": 1 })).toBe(2);
     expect(unlockedCount({ "puzzle-001": 3, "puzzle-002": 0 })).toBe(2);
-    expect(unlockedCount({ "puzzle-001": 3, "puzzle-002": 2, "puzzle-003": 1, "puzzle-004": 3 })).toBe(4);
+    expect(unlockedCount({ "puzzle-001": 3, "puzzle-002": 2, "puzzle-003": 1 })).toBe(4); // Thursday open, Friday not
+    expect(unlockedCount({ "puzzle-001": 3, "puzzle-002": 2, "puzzle-003": 1, "puzzle-004": 3 })).toBe(5);
+  });
+});
+
+describe("Friday: needs two changes and some thought", () => {
+  const friday = LEVELS[4]!;
+  const options = friday.puzzle.objects.flatMap((o) => o.modifications.map((m) => e(o.id, m.id)));
+
+  it("no single change earns more than one star", () => {
+    for (const o of options) expect(scoreRun(friday, runSimulation(friday.puzzle, [o])).stars, `${o.objectId}/${o.modificationId}`).toBeLessThanOrEqual(1);
+  });
+
+  it("exactly 12 of the two-change combinations are perfect (derived in docs/campaign-spec.md)", () => {
+    let perfect = 0;
+    let combos = 0;
+    for (const a of options) {
+      for (const b of options) {
+        if (a.objectId >= b.objectId) continue;
+        combos++;
+        if (scoreRun(friday, runSimulation(friday.puzzle, [a, b])).stars === 3) perfect++;
+      }
+    }
+    expect(combos).toBe(105); // 7 x 7 (two lights) + 7 x 4 + 7 x 4 (a light and the barrier)
+    expect(perfect).toBe(12);
   });
 });

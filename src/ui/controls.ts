@@ -1,6 +1,7 @@
 // DOM controls and messages around the Phaser canvas. Reads the TimelineController and
 // calls its commands; all outcome text comes from simulation events via explainRun.
 import { starText } from "../game/campaign";
+import { actorColor, cycleOf, greenAt, plannedRoutes, stopLines } from "../game/plan";
 import type { TimelineController } from "../game/TimelineController";
 import { explainRun } from "../simulation/report";
 import type { Intervention, SimEvent, SimulationResult } from "../simulation/types";
@@ -18,6 +19,12 @@ export interface LevelView {
   /** Shown after a three-star run. */
   readonly perfect: string;
   readonly next: { readonly label: string; readonly href: string } | null;
+  /** Replays with changes allowed for the 🧠 Planner badge. */
+  readonly par: number;
+  /** Whether the badge was already earned on this level. */
+  planner(): boolean;
+  /** The badge was earned in this run. */
+  onPlanner(): void;
 }
 
 export type ControlCommand = "select" | "deselect" | "rewind" | "reset" | "seek";
@@ -38,10 +45,17 @@ export class Controls {
   private readonly el: Record<string, HTMLElement> = {};
   /** One button per (object, modification), keyed "objectId/modificationId". */
   private readonly objectButtons = new Map<string, HTMLButtonElement>();
+  /** Per object: the note line under its options, and (lights) the schedule strip. */
+  private readonly groups = new Map<string, { note: HTMLElement; strip: HTMLElement | null }>();
+  /** The option under the pointer, previewed in its note and strip. */
+  private preview: Intervention | null = null;
   private readonly attempts: Attempt[] = [];
   private lastKey = "";
   private recordedRun = -1;
   private hintsShown = 0;
+  /** Finished runs that had at least one change (for the Planner badge). */
+  private changedRuns = 0;
+  private plannerNow = false;
   private lastScore: { met: readonly boolean[]; stars: number } | null = null;
 
   /**
@@ -65,6 +79,7 @@ export class Controls {
           <button data-el="hintButton" class="hint-button" title="Reveal a hint">💡 Hint</button>
         </div>
         <ul data-el="goals"></ul>
+        <p class="planner" data-el="planner"></p>
         <ul class="hint-text" data-el="hintText" hidden></ul>
       </section>
       <section class="objects">
@@ -105,22 +120,45 @@ export class Controls {
     });
 
     for (const obj of puzzle.objects) {
+      const group = document.createElement("div");
+      group.className = "object-group";
       const heading = document.createElement("h3");
       heading.className = "object-name";
       heading.textContent = obj.label;
-      this.el.objectList!.append(heading);
+      const chips = document.createElement("div");
+      chips.className = "chips";
+      const note = document.createElement("p");
+      note.className = "option-note";
+      group.append(heading, chips, note);
+      let strip: HTMLElement | null = null;
+      if (obj.kind === "traffic_light") {
+        strip = document.createElement("div");
+        strip.className = "strip";
+        group.append(strip);
+      }
+      this.groups.set(obj.id, { note, strip });
       for (const mod of obj.modifications) {
         const button = document.createElement("button");
         button.className = "object";
         button.dataset.object = obj.id;
         button.dataset.modification = mod.id;
-        button.innerHTML = `<span>${mod.label}</span><small>${mod.description}</small>`;
+        button.textContent = mod.label;
+        button.title = mod.description;
         button.addEventListener("click", () => this.command(() => this.toggle({ objectId: obj.id, modificationId: mod.id })));
-        button.addEventListener("mouseenter", () => this.hooks.onObjectHover(obj.id));
-        button.addEventListener("mouseleave", () => this.hooks.onObjectHover(null));
-        this.el.objectList!.append(button);
+        button.addEventListener("mouseenter", () => {
+          this.hooks.onObjectHover(obj.id);
+          this.preview = { objectId: obj.id, modificationId: mod.id };
+          this.renderOptions();
+        });
+        button.addEventListener("mouseleave", () => {
+          this.hooks.onObjectHover(null);
+          this.preview = null;
+          this.renderOptions();
+        });
+        chips.append(button);
         this.objectButtons.set(`${obj.id}/${mod.id}`, button);
       }
+      this.el.objectList!.append(group);
     }
 
     if (this.level) {
@@ -247,6 +285,12 @@ export class Controls {
     if (finished && this.recordedRun !== tl.runsStarted) {
       this.recordedRun = tl.runsStarted;
       this.lastScore = this.level ? this.level.score(result) : null;
+      if (tl.selections.length > 0) this.changedRuns += 1;
+      this.plannerNow = false;
+      if (this.level && this.lastScore?.stars === 3 && this.changedRuns <= this.level.par) {
+        this.plannerNow = true;
+        this.level.onPlanner();
+      }
       this.attempts.push({ label: this.describeSelection(), success: result.success, stars: this.lastScore?.stars ?? null });
       if (this.level && this.lastScore) this.level.onScored(this.lastScore.stars);
     }
@@ -271,6 +315,7 @@ export class Controls {
       button.disabled = tl.phase === "playing" || tl.phase === "paused";
     }
 
+    this.renderOptions();
     this.renderMarkers(tl.visibleEvents(), result.endTick);
 
     const resultBox = this.el.result!;
@@ -282,8 +327,8 @@ export class Controls {
       this.el.resultTitle!.textContent = result.success ? `${hero} made it!` : `${hero} didn't make it.`;
       this.el.explanation!.replaceChildren(...explainRun(tl.puzzle, result, tl.baseline).map((line) => li(line)));
     }
-    const stars = this.lastScore ? ` ${starText(this.lastScore.stars)}` : "";
-    this.el.resultStars!.textContent = finished && this.lastScore ? starText(this.lastScore.stars) : "";
+    const stars = this.lastScore ? ` ${starText(this.lastScore.stars)}${this.plannerNow ? " 🧠" : ""}` : "";
+    this.el.resultStars!.textContent = finished && this.lastScore ? `${starText(this.lastScore.stars)}${this.plannerNow ? "  🧠 Planner!" : ""}` : "";
     this.el.next!.hidden = !(finished && this.level?.next && (this.lastScore?.stars ?? 0) >= 1);
     if (this.banner) {
       this.banner.hidden = !finished;
@@ -330,10 +375,48 @@ export class Controls {
     }
   }
 
+  /** Notes under each object's options, and each light's schedule (previewing the hovered option). */
+  private renderOptions(): void {
+    const tl = this.tl;
+    const puzzle = tl.puzzle;
+    const stops = stopLines(puzzle, plannedRoutes(puzzle, tl.result));
+    for (const obj of puzzle.objects) {
+      const group = this.groups.get(obj.id)!;
+      const previewing = this.preview?.objectId === obj.id ? this.preview : null;
+      const chosen = previewing ?? tl.selectionFor(obj.id);
+      const mod = obj.modifications.find((m) => m.id === chosen?.modificationId);
+      group.note.textContent = mod ? `${previewing && !tl.selectionFor(obj.id) ? "Try: " : ""}${mod.description}` : "Unchanged.";
+      if (!group.strip) continue;
+      const others = tl.selections.filter((s) => s.objectId !== obj.id);
+      const cycle = cycleOf(puzzle, obj.id, chosen ? [...others, chosen] : others);
+      const mine = stops.filter((s) => s.signalId === obj.id);
+      const last = Math.min(36, Math.max(15, ...mine.map((s) => s.arrives + 8)));
+      const cells = Array.from({ length: last + 1 }, (_, t) => {
+        const green = greenAt(cycle, t);
+        return `<span class="cell ${green ? "g" : "r"}" title="7:00:${String(t).padStart(2, "0")} ${green ? "green" : "red"}">${t % 4 === 0 ? t : ""}</span>`;
+      }).join("");
+      const arrows = mine
+        .map((s) => {
+          const who = puzzle.actors.find((a) => a.id === s.actorId)?.label ?? s.actorId;
+          const at = s.arrives + 1;
+          return `<span class="arrive" style="grid-column:${at + 1};color:${actorColor(puzzle, s.actorId)}" title="${who} reaches this light at :${s.arrives} and first tries to go at :${at}">▲</span>`;
+        })
+        .join("");
+      group.strip.innerHTML = `<div class="cells" style="grid-template-columns:repeat(${last + 1},1fr)">${cells}</div><div class="cells arrows" style="grid-template-columns:repeat(${last + 1},1fr)">${arrows}</div>`;
+      group.strip.classList.toggle("previewing", previewing !== null);
+    }
+  }
+
   private renderGoals(): void {
     if (!this.level) return;
     const score = this.lastScore;
-    this.el.best!.textContent = `best ${starText(this.level.best())}`;
+    this.el.best!.textContent = `best ${starText(this.level.best())}${this.level.planner() ? " 🧠" : ""}`;
+    const used = this.changedRuns;
+    const par = this.level.par;
+    this.el.planner!.textContent = this.level.planner()
+      ? `🧠 Planner earned: three stars within ${par} replay${par > 1 ? "s" : ""}.`
+      : `🧠 Planner: three stars within ${par} replay${par > 1 ? "s" : ""} with changes (used ${used}). Plan first!`;
+    this.el.planner!.classList.toggle("lost", !this.level.planner() && used >= par && (score?.stars ?? 0) < 3);
     this.el.goals!.replaceChildren(
       ...this.level.goals.map((text, i) => {
         const item = li(text);

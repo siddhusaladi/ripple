@@ -1,6 +1,6 @@
 // The campaign: "One week in Ripple Town". Level order, story text, goals, hints, and scoring.
 // Pure TS (game layer): it reads simulation results and never changes them.
-import { PUZZLE_001, PUZZLE_002, PUZZLE_003, PUZZLE_004 } from "../puzzles";
+import { PUZZLE_001, PUZZLE_002, PUZZLE_003, PUZZLE_004, PUZZLE_005 } from "../puzzles";
 import type { PuzzleDefinition, SimulationResult } from "../simulation/types";
 import type { BarkOverrides } from "./barks";
 
@@ -22,6 +22,10 @@ export interface Level {
   readonly barks: BarkOverrides;
   /** Shown after a three-star run. */
   readonly perfect: string;
+  /** "?" signposts on the map: facts the player can use to reason (tile coordinates). */
+  readonly clues: ReadonlyArray<{ readonly x: number; readonly y: number; readonly text: string }>;
+  /** Replays with changes allowed for the 🧠 Planner badge (three stars within par). */
+  readonly par: number;
 }
 
 export const LEVELS: readonly Level[] = [
@@ -31,14 +35,20 @@ export const LEVELS: readonly Level[] = [
     maxEdits: 1,
     goals: ["saved", "nobody_hurt", "everyone_arrives"],
     hints: [
-      "Watch the clock: Maya and the car reach the crossing in the same second (7:00:12).",
-      "If either of them arrives even one second later, they never meet.",
-      "The light controls the car. The trash can could block Maya's usual sidewalk.",
+      "Read the plan view: the badge at the crossing says Maya and the car both get there at :12.",
+      "The car obeys the light; Maya ignores it. Look at the light's strip: what color is it at :12?",
+      "Hover an option to preview it: the strip, or Maya's new route, updates before you replay.",
     ],
     labels: { H: "HOME", C: "CAFE" },
     appearance: {},
     barks: { pedestrian: { start: ["Coffee, then work.", "Can't be late today."], arrive: ["Coffee time!", "Made it!"] } },
     perfect: "Maya never even knew. That's how a good Ripple works.",
+    clues: [
+      { x: 12, y: 10, text: "Cars stop at a red light and wait for green. Pedestrians here never look at the light." },
+      { x: 9, y: 6, text: "Maya always takes the shortest way to the cafe. Block it, and she takes the next shortest." },
+      { x: 21, y: 3, text: "The cyclist only rides the bike paths. Nothing on them crosses Main Street." },
+    ],
+    par: 1,
   },
   {
     day: "Tuesday",
@@ -46,9 +56,9 @@ export const LEVELS: readonly Level[] = [
     maxEdits: 1,
     goals: ["saved", "nobody_hurt", "no_crash"],
     hints: [
-      "Two cars today. Dodging the taxi only helps if Leo doesn't walk into the van instead.",
-      "In the original morning the van reaches the crossing at 7:00:16.",
-      "A car stopped at a red light can get rear-ended by the car behind it. Short delays are safer.",
+      "The light strip has two ▲: the taxi first tries to cross at :12, the van at :14.",
+      "The van reaches the stop line at :13. If the taxi is still waiting there, the van hits it from behind.",
+      "So the light must be red at :12 and green again at :13. Which shift does exactly that?",
     ],
     labels: { H: "LEO'S", C: "SCHOOL" },
     appearance: { leo: "kid", van: "van" },
@@ -58,6 +68,12 @@ export const LEVELS: readonly Level[] = [
       taxi: { bump: ["My bumper!"], wait: ["Come ON."] },
     },
     perfect: "Not even a scratch. Leo is already bragging about it at recess.",
+    clues: [
+      { x: 1, y: 8, text: "The van always leaves the depot two seconds behind the taxi, on the same road." },
+      { x: 12, y: 10, text: "Cars don't brake for the car in front. One stopped at a red light gets rear-ended by the next." },
+      { x: 9, y: 4, text: "Leo walks around anything in his way, by the shortest detour he can find." },
+    ],
+    par: 2,
   },
   {
     day: "Wednesday",
@@ -65,9 +81,9 @@ export const LEVELS: readonly Level[] = [
     maxEdits: 1,
     goals: ["saved", "nobody_hurt", "everyone_arrives"],
     hints: [
-      "The taxi reaches the crosswalk at 7:00:12, the same second as Rosa.",
-      "Two cars that enter the junction in the same second bump into each other. A fender bender hurts nobody.",
-      "For three stars, every car has to get where it's going too. Think about Rosa's walk instead of the traffic.",
+      "The junction badge says the taxi and the van would both be there at :06, but the van's light is red then.",
+      "Two cars in the junction in the same second bump. Nobody is hurt in a fender bender.",
+      "For the third star every car must arrive too. Rosa's crosswalk time is :12; what if she were a little later?",
     ],
     labels: { H: "ROSA'S", C: "BAKERY" },
     appearance: { rosa: "grandma", van: "van" },
@@ -82,6 +98,12 @@ export const LEVELS: readonly Level[] = [
       taxi: { bump: ["WHERE did you come from?!"], stuck: ["Road closed?! I'll be late!"] },
     },
     perfect: "Rosa got the first loaf of the day, and every car got where it was going.",
+    clues: [
+      { x: 9, y: 8, text: "The van stops at every red light. The taxi has no light before the crosswalk." },
+      { x: 18, y: 5, text: "If her sidewalk is blocked, Rosa cuts through the little garden. It's a few steps longer." },
+      { x: 21, y: 4, text: "Rosa's garden path is the only way out of her house." },
+    ],
+    par: 2,
   },
   {
     day: "Thursday",
@@ -89,9 +111,9 @@ export const LEVELS: readonly Level[] = [
     maxEdits: 2,
     goals: ["saved", "nobody_hurt", "everyone_arrives"],
     hints: [
-      "You can change two things today. Try one first and watch who else it affects.",
-      "Holding the taxi at the light saves Maya, but it reaches the bike crossing at 7:00:19, exactly when the cyclist does.",
-      "Slow the cyclist down a little, so the taxi passes first.",
+      "Two changes today. Plan both before you replay: who reaches the bike crossing, and when?",
+      "If the light holds the taxi for 3 s, its bike-crossing time moves from :16 to :19. Check the cyclist's badge.",
+      "The crate can make the cyclist later. How much later is safe?",
     ],
     labels: { H: "HOME", C: "CAFE" },
     appearance: {},
@@ -100,6 +122,40 @@ export const LEVELS: readonly Level[] = [
       cyclist: { start: ["Morning loop!"], detour: ["A crate? Around we go!"], stuck: ["The gate's blocked!"] },
     },
     perfect: "Rush hour, and nobody even noticed. Two small nudges, one quiet morning.",
+
+    clues: [
+      { x: 19, y: 7, text: "The cyclist obeys no light here: the bike crossing over Main Street has none." },
+      { x: 16, y: 7, text: "The bike loop has a little bypass east of the gate. It's a couple of seconds longer." },
+      { x: 12, y: 10, text: "A car held at the crosswalk light reaches the bike crossing exactly as late as it waited." },
+    ],
+    par: 2,
+  },
+  {
+    day: "Friday",
+    puzzle: PUZZLE_005,
+    maxEdits: 2,
+    goals: ["saved", "nobody_hurt", "everyone_arrives"],
+    hints: [
+      "Two dangers: the taxi meets Leo at crosswalk A (:07), the van meets Maya at B (:15). One change can't fix both.",
+      "A light only helps if it is red at the second the car first tries to cross. Read the ▲ on each strip.",
+      "A car held at light B can be rear-ended by the next car. Work out when the taxi reaches B's stop line.",
+    ],
+    labels: { H: "LEO'S", M: "MAYA'S", C: "SCHOOL", Q: "CAFE" },
+    appearance: { leo: "kid", van: "van" },
+    barks: {
+      maya: { start: ["Friday! Almost the weekend."], detour: ["Through the garden, then."], arrive: ["Made it! Happy Friday."] },
+      leo: { start: ["Last day of the week!"], detour: ["Shortcut through the plaza!"], arrive: ["Made it!"] },
+      van: { wait: ["Red again..."], bump: ["Not again!"], stuck: ["Road closed? I'll wait."] },
+      taxi: { wait: ["Hurry up, light."], bump: ["Seriously?!"], stuck: ["Closed?! Fine."] },
+    },
+    perfect: "Two neighbors, two near misses, and nobody saw a thing. That's a perfect week.",
+    clues: [
+      { x: 5, y: 10, text: "Light A only stops cars going into Leo's crosswalk. Light B only stops cars going into Maya's." },
+      { x: 12, y: 6, text: "The van turns onto Main Street at the corner below, two seconds ahead of the taxi." },
+      { x: 15, y: 8, text: "Cars don't brake for the car in front: a car waiting at light B gets hit by the next one." },
+      { x: 21, y: 6, text: "Maya's and Leo's sidewalks each have a short detour, if something blocks them." },
+    ],
+    par: 2,
   },
 ];
 

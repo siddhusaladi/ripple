@@ -11,7 +11,9 @@ export const SHEET_URL = "assets/kenney-rpg-urban/tilemap_packed.png";
 export const GROUND_FRAMES: Readonly<Record<string, number>> = {
   "#": 99, // red roof (generic buildings)
   H: 207, // orange roof (Maya's house)
+  M: 207, // orange roof (a second house on the same map)
   C: 180, // orange roof (cafe)
+  Q: 180, // orange roof (a second shop on the same map)
   d: 283, // door
   ".": 28, // grass
   t: 28, // grass under a tree

@@ -499,8 +499,8 @@
       "modifications": [
         {
           "id": "long_red",
-          "label": "Long red",
-          "description": "Red from t=12 to t=14: the taxi waits at the crossing.",
+          "label": "+1s",
+          "description": "Run the light's cycle 1 second ahead.",
           "cycle": {
             "period": 8,
             "greenTicks": 5,
@@ -521,8 +521,8 @@
       "modifications": [
         {
           "id": "on_the_loop",
-          "label": "Drop it on the park loop",
-          "description": "The cyclist rides around it (+2 seconds).",
+          "label": "on the park loop",
+          "description": "Drop it on the bike loop, by the little bypass.",
           "tile": {
             "x": 15,
             "y": 5
@@ -530,8 +530,8 @@
         },
         {
           "id": "at_the_gate",
-          "label": "Drop it at the park gate",
-          "description": "Blocks the only way out of the loop.",
+          "label": "at the park gate",
+          "description": "Drop it in the bike path's gateway, west of the park.",
           "tile": {
             "x": 13,
             "y": 4
@@ -551,8 +551,8 @@
       "modifications": [
         {
           "id": "on_the_road",
-          "label": "Close Main Street",
-          "description": "Put the barrier across the taxi's lane.",
+          "label": "Main Street",
+          "description": "Put it across the taxi's lane.",
           "tile": {
             "x": 6,
             "y": 9
@@ -560,8 +560,8 @@
         },
         {
           "id": "on_the_sidewalk",
-          "label": "Block Maya's sidewalk",
-          "description": "There is no other way to the cafe.",
+          "label": "Maya's sidewalk",
+          "description": "Put it on Maya's sidewalk.",
           "tile": {
             "x": 11,
             "y": 7

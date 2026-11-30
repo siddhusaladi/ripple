@@ -41,3 +41,26 @@ export function saveLastLevel(levelNumber: number): void {
     // ignore
   }
 }
+
+const PLANNER_KEY = "ripple.planner.v1";
+
+/** Puzzle ids where the player earned the 🧠 Planner badge (three stars within par replays). */
+export function loadPlanner(): Set<string> {
+  try {
+    const raw = JSON.parse(window.localStorage.getItem(PLANNER_KEY) ?? "[]") as unknown;
+    return new Set(Array.isArray(raw) ? raw.filter((v): v is string => typeof v === "string") : []);
+  } catch {
+    return new Set();
+  }
+}
+
+export function savePlanner(puzzleId: string): Set<string> {
+  const set = loadPlanner();
+  set.add(puzzleId);
+  try {
+    window.localStorage.setItem(PLANNER_KEY, JSON.stringify([...set]));
+  } catch {
+    // ignore
+  }
+  return set;
+}

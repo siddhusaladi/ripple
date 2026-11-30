@@ -3,6 +3,7 @@
 // which in turn reads precomputed simulation snapshots.
 import Phaser from "phaser";
 import type { SimEvent } from "../simulation/types";
+import { actorColor, plannedRoutes } from "./plan";
 import type { ActorPose, TimelineController } from "./TimelineController";
 import {
   ACTOR_FRAMES,
@@ -54,6 +55,10 @@ export class GameScene extends Phaser.Scene {
   private crashMarker: Phaser.GameObjects.Text | null = null;
   private hovered: string | null = null;
   private sparks: Phaser.GameObjects.Particles.ParticleEmitter | null = null;
+  /** Planned routes, drawn before a replay (plan view). */
+  private planGfx: Phaser.GameObjects.Graphics | null = null;
+  private planDrawnFor: unknown = null;
+  private planVisible = true;
   private confetti: Phaser.GameObjects.Particles.ParticleEmitter | null = null;
 
   /** @param appearance sprite name per actor id (APPEARANCE_FRAMES); others use their kind's default. */
@@ -63,6 +68,11 @@ export class GameScene extends Phaser.Scene {
     private readonly appearance: Readonly<Record<string, string>> = {},
   ) {
     super("game");
+  }
+
+  /** Shows or hides the planned route lines (plan view). */
+  setPlanVisible(visible: boolean): void {
+    this.planVisible = visible;
   }
 
   /** Highlights an object from outside the scene (e.g. hovering its DOM button). */
@@ -77,6 +87,7 @@ export class GameScene extends Phaser.Scene {
   create(): void {
     const puzzle = this.timeline.puzzle;
     this.drawMap(puzzle.map);
+    this.planGfx = this.add.graphics().setDepth(3);
 
     for (const obj of puzzle.objects) {
       const frame = OBJECT_FRAMES[obj.kind === "obstacle" ? obj.appearance : obj.kind] ?? 0;
@@ -159,6 +170,35 @@ export class GameScene extends Phaser.Scene {
     this.hooks.onFrame();
   }
 
+  /** Each actor's planned route as a colored dotted line, before a replay. Intent only (plan.ts). */
+  private drawPlan(): void {
+    const tl = this.timeline;
+    const gfx = this.planGfx;
+    if (!gfx) return;
+    gfx.setVisible(this.planVisible && tl.phase === "ready");
+    if (this.planDrawnFor === tl.result) return;
+    this.planDrawnFor = tl.result;
+    gfx.clear();
+    const puzzle = tl.puzzle;
+    plannedRoutes(puzzle, tl.result).forEach((route, i) => {
+      if (!route.nodes) return;
+      const color = Phaser.Display.Color.HexStringToColor(actorColor(puzzle, route.actorId)).color;
+      const shift = (i - (puzzle.actors.length - 1) / 2) * 2; // keep overlapping routes apart
+      const points = route.nodes.map((id) => {
+        const n = puzzle.nodes.find((node) => node.id === id)!;
+        return { x: center(n.x) + shift, y: center(n.y) + shift };
+      });
+      gfx.lineStyle(1, color, 0.55);
+      gfx.beginPath();
+      points.forEach((p, k) => (k === 0 ? gfx.moveTo(p.x, p.y) : gfx.lineTo(p.x, p.y)));
+      gfx.strokePath();
+      gfx.fillStyle(color, 0.9);
+      for (const p of points) gfx.fillCircle(p.x, p.y, 1.1);
+      const end = points[points.length - 1]!;
+      gfx.lineStyle(1, color, 0.95).strokeCircle(end.x, end.y, 3);
+    });
+  }
+
   /** Screen shake, flash, and particles for events the playhead just reached. */
   private effects(events: readonly SimEvent[]): void {
     const puzzle = this.timeline.puzzle;
@@ -192,6 +232,8 @@ export class GameScene extends Phaser.Scene {
         this.signalLamp.setFillStyle(tl.signalGreen(obj.id) ? 0x2ecc71 : 0xff3b30);
       }
     }
+
+    this.drawPlan();
 
     for (const spot of this.spots) {
       const at = tl.objectTile(spot.objectId);
