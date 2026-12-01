@@ -36,3 +36,10 @@ only be done by the students.
 - Phone end-of-run screen and real-device touch check; larger tap targets for
   objects on small maps.
 - A weekend level (design it test-first like `docs/campaign-spec.md`).
+
+## After the deadline (from Akshay's playtest, 2026-12-01)
+
+- Make Rewind vs. Reset clearer (labels or tooltips); smooth the slow-motion
+  stutter; explain the traffic light dial better; trim explanation text.
+- Play on a real phone (rows 27–30); check the plan view, light hover, and clue
+  signs by hand (rows 23–25).

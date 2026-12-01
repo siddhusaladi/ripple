@@ -44,8 +44,8 @@ December 1, 2026, 3:00 PM**._
 
 - **Review done (reported by Siddharth, session 8):** both students played the
   game and reviewed all agent-written code, and chose to keep it. D9 approved
-  by Siddharth. `MANUAL_PLAYTEST.md` rows are still blank; fill in the ones
-  you actually checked so the playtest is on record.
+  by Siddharth. Akshay filled in `MANUAL_PLAYTEST.md` on 2026-12-01
+  (26 of 30 rows; phone rows not tried; feedback recorded there).
 - Slides are not done. Both UT EIDs and contact emails are in `docs/proposal-feedback.md`.
 - Mobile checked only with emulated viewports (including the end-of-run screen,
   B12); not on a real touch device; small map targets not tap-tested.
