@@ -52,7 +52,7 @@ no AI or external service generates them.
 
 | Name | UT EID | Contact email |
 |---|---|---|
-| Siddharth Saladi | `TODO-EID` | `TODO-EMAIL` |
+| Siddharth Saladi | `ss229786` | `siddhu.saladi07@gmail.com` |
 | Akshay Kondala | `TODO-EID` | `TODO-EMAIL` |
 
 > **TODO (students):** fill in both EIDs and a contact email. These must also
