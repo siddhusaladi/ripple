@@ -1,0 +1,56 @@
+Mutation checks (DECISIONS D4), re-run 2026-12-01 13:20 CST on commit 56dc141 in a scratch worktree.
+Each mutation breaks one core rule temporarily (never committed), then the full suite runs (node_modules/.bin/vitest run).
+
+== Baseline (no mutation)
+ Test Files  13 passed (13)
+      Tests  146 passed (146)
+
+== M1: cars ignore traffic lights (KIND_TRAITS.car.obeysSignals = false)
+patch: src/simulation/Actor.ts (1 file changed, 1 insertion(+), 1 deletion(-))
+⎯⎯⎯⎯⎯⎯ Failed Tests 41 ⎯⎯⎯⎯⎯⎯⎯
+ Test Files  8 failed | 5 passed (13)
+      Tests  41 failed | 105 passed (146)
+failing tests by file:
+     1 tests/game/barks.test.ts
+     6 tests/game/campaign.test.ts
+     1 tests/game/plan.test.ts
+     3 tests/game/timeline.test.ts
+    24 tests/simulation/campaign-levels.test.ts
+     1 tests/simulation/multi-edit.test.ts
+     2 tests/simulation/report.test.ts
+     3 tests/simulation/scenarios.test.ts
+consistency tests failing (determinism.test.ts, timeline 'draws headless positions', plan 'agrees with the simulation'): 0
+
+== M2: obstacles never block (World.blockedNodes returns an empty set)
+patch: src/simulation/World.ts (1 file changed, 1 insertion(+), 1 deletion(-))
+⎯⎯⎯⎯⎯⎯ Failed Tests 32 ⎯⎯⎯⎯⎯⎯⎯
+ Test Files  8 failed | 5 passed (13)
+      Tests  32 failed | 114 passed (146)
+failing tests by file:
+     6 tests/game/campaign.test.ts
+     2 tests/game/plan.test.ts
+     2 tests/game/timeline.test.ts
+    12 tests/simulation/campaign-levels.test.ts
+     1 tests/simulation/headless.test.ts
+     1 tests/simulation/multi-edit.test.ts
+     2 tests/simulation/report.test.ts
+     6 tests/simulation/scenarios.test.ts
+consistency tests failing (determinism.test.ts, timeline 'draws headless positions', plan 'agrees with the simulation'): 0
+
+== M3: collisions ignored (Simulation.resolveCollisions does nothing)
+patch: src/simulation/Simulation.ts (1 file changed, 1 insertion(+), 1 deletion(-))
+⎯⎯⎯⎯⎯⎯ Failed Tests 41 ⎯⎯⎯⎯⎯⎯⎯
+ Test Files  6 failed | 7 passed (13)
+      Tests  41 failed | 105 passed (146)
+failing tests by file:
+     6 tests/game/campaign.test.ts
+     4 tests/game/timeline.test.ts
+    25 tests/simulation/campaign-levels.test.ts
+     1 tests/simulation/headless.test.ts
+     2 tests/simulation/report.test.ts
+     3 tests/simulation/scenarios.test.ts
+consistency tests failing (determinism.test.ts, timeline 'draws headless positions', plan 'agrees with the simulation'): 0
+
+== Restored (git checkout -- src)
+ Test Files  13 passed (13)
+      Tests  146 passed (146)
