@@ -58,6 +58,17 @@ Status: ✅ done and evidenced · 🟡 partial · ❌ missing
 | No paid APIs, credentials, or external services | ✅ | none used; assets committed locally |
 | Evidence files committed | ✅ | `docs/evidence/` |
 
+## Final writeup rules (paraphrased from the course's Canvas instructions, 2026-12-01)
+
+- A short slide deck submitted as a PDF; also used for the live demo. One partner submits, both
+  names appear. Start from the course's Google Slides template (6 slides; own layout allowed).
+- Short text, figures, or actual output, with **links to repository evidence**. Important claims
+  must be in the PDF, not only in speaker notes.
+- **Every cited file must be committed at the commit the slides describe, including the script
+  behind each number and the log shown.** Check each with `git ls-files --error-unmatch PATH`.
+- Setup and demo/check commands stay in the README.
+- Slide text for the template, box by box: `docs/slides-text.md`.
+
 ## Final presentation (~6 slides, PDF; important claims must be on the slides)
 
 | Slide | Ready? | Source material |

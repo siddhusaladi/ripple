@@ -1,13 +1,13 @@
-Mutation checks (DECISIONS D4), re-run 2026-12-01 13:20 CST on commit 56dc141 in a scratch worktree.
-Each mutation breaks one core rule temporarily (never committed), then the full suite runs (node_modules/.bin/vitest run).
+Mutation checks (DECISIONS D4), 2026-12-01 14:00, commit 69825c0, by scripts/mutation_check.py.
+Each mutation breaks one core rule in a temporary worktree (never committed), then runs the full suite.
 
 == Baseline (no mutation)
  Test Files  13 passed (13)
       Tests  146 passed (146)
+consistency tests failing: 0
 
 == M1: cars ignore traffic lights (KIND_TRAITS.car.obeysSignals = false)
-patch: src/simulation/Actor.ts (1 file changed, 1 insertion(+), 1 deletion(-))
-⎯⎯⎯⎯⎯⎯ Failed Tests 41 ⎯⎯⎯⎯⎯⎯⎯
+patch: src/simulation/Actor.ts
  Test Files  8 failed | 5 passed (13)
       Tests  41 failed | 105 passed (146)
 failing tests by file:
@@ -19,11 +19,10 @@ failing tests by file:
      1 tests/simulation/multi-edit.test.ts
      2 tests/simulation/report.test.ts
      3 tests/simulation/scenarios.test.ts
-consistency tests failing (determinism.test.ts, timeline 'draws headless positions', plan 'agrees with the simulation'): 0
+consistency tests failing: 0
 
 == M2: obstacles never block (World.blockedNodes returns an empty set)
-patch: src/simulation/World.ts (1 file changed, 1 insertion(+), 1 deletion(-))
-⎯⎯⎯⎯⎯⎯ Failed Tests 32 ⎯⎯⎯⎯⎯⎯⎯
+patch: src/simulation/World.ts
  Test Files  8 failed | 5 passed (13)
       Tests  32 failed | 114 passed (146)
 failing tests by file:
@@ -35,11 +34,10 @@ failing tests by file:
      1 tests/simulation/multi-edit.test.ts
      2 tests/simulation/report.test.ts
      6 tests/simulation/scenarios.test.ts
-consistency tests failing (determinism.test.ts, timeline 'draws headless positions', plan 'agrees with the simulation'): 0
+consistency tests failing: 0
 
 == M3: collisions ignored (Simulation.resolveCollisions does nothing)
-patch: src/simulation/Simulation.ts (1 file changed, 1 insertion(+), 1 deletion(-))
-⎯⎯⎯⎯⎯⎯ Failed Tests 41 ⎯⎯⎯⎯⎯⎯⎯
+patch: src/simulation/Simulation.ts
  Test Files  6 failed | 7 passed (13)
       Tests  41 failed | 105 passed (146)
 failing tests by file:
@@ -49,8 +47,9 @@ failing tests by file:
      1 tests/simulation/headless.test.ts
      2 tests/simulation/report.test.ts
      3 tests/simulation/scenarios.test.ts
-consistency tests failing (determinism.test.ts, timeline 'draws headless positions', plan 'agrees with the simulation'): 0
+consistency tests failing: 0
 
-== Restored (git checkout -- src)
+== Restored
  Test Files  13 passed (13)
       Tests  146 passed (146)
+consistency tests failing: 0

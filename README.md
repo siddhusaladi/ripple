@@ -54,6 +54,12 @@ uv run --with playwright python scripts/playback_check.py /tmp/expected.json    
 uv run --with playwright python scripts/fuzz_ui.py 1 120                        # random player actions, invariants
 ```
 
+Mutation check behind DECISIONS D4 (no browser needed; temporary worktree, your checkout is untouched):
+
+```bash
+python3 scripts/mutation_check.py > docs/evidence/mutation-checks-2026-12-01.txt
+```
+
 ## How to play
 
 1. Open the dev server URL. The week menu lists the days; Monday is open.
