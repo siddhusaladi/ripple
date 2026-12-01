@@ -46,9 +46,9 @@ December 1, 2026, 3:00 PM**._
   game and reviewed all agent-written code, and chose to keep it. D9 approved
   by Siddharth. `MANUAL_PLAYTEST.md` rows are still blank; fill in the ones
   you actually checked so the playtest is on record.
-- Slides, both UT EIDs, and the contact email are not done.
-- Mobile not yet checked: the end-of-run screen on a phone, real touch devices
-  (only emulated viewports), tapping small map targets.
+- Slides are not done. Both UT EIDs and contact emails are in `docs/proposal-feedback.md`.
+- Mobile checked only with emulated viewports (including the end-of-run screen,
+  B12); not on a real touch device; small map targets not tap-tested.
 - No weekend level (menu shows "coming soon").
 
 ## Broken

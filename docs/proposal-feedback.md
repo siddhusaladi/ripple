@@ -53,7 +53,6 @@ no AI or external service generates them.
 | Name | UT EID | Contact email |
 |---|---|---|
 | Siddharth Saladi | `ss229786` | `siddhu.saladi07@gmail.com` |
-| Akshay Kondala | `TODO-EID` | `TODO-EMAIL` |
+| Akshay Kondala | `ask3596` | `akshaykondala@utexas.edu` |
 
-> **TODO (students):** fill in both EIDs and a contact email. These must also
-> appear on the final slide deck.
+Both EIDs also appear on slide 1 of the final deck.
