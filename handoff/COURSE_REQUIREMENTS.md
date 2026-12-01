@@ -30,8 +30,8 @@ Status: ✅ done and evidenced · 🟡 partial · ❌ missing
 
 | Item | Status | Evidence |
 |---|---|---|
-| Decision 1 | 🟡 students choose | Candidates with full records: **D4** (event-chain tests + mutation checks, measured), **D5** (headless simulation + snapshot playback, measured), **D1** (fixed ticks + BFS). All in `DECISIONS.md` |
-| Decision 2 | 🟡 students choose | As above. The students must confirm the decisions are theirs and can defend them |
+| Decision 1 | ✅ **D4** (chosen 2026-12-01) | Whole event chains asserted; breaking a core rule fails 32–41 of 146 tests, consistency tests 0 (`docs/evidence/mutation-checks-2026-12-01.txt`) |
+| Decision 2 | ✅ **D10** (chosen 2026-12-01) | Plan view shows intent, never outcomes; agreement test vs. the simulation for every light option; Friday 105 combinations, 12 perfect (`tests/game/plan.test.ts`, `tests/game/campaign.test.ts`) |
 | More candidates (sessions 4–6) | 🟡 | D8 (scrubbing/ghosts read results, never re-simulate), D9 (several changes per run; hand-derived test failed first; approved by Siddharth), **D10 (plan view shows intent, never outcomes; agreement test across every light option)** |
 
 ## D. One genuine debugging story
@@ -64,8 +64,8 @@ Status: ✅ done and evidenced · 🟡 partial · ❌ missing
 |---|---|---|
 | 1 What we built: names, **both UT EIDs**, repo URL, commit SHA, audience, demo | 🟡 | EIDs missing (`docs/proposal-feedback.md`); screenshots `docs/evidence/screenshots/` (5: laptop plan view, 6: phone) |
 | 2 Contributions: starting code, libraries + versions, own components, agent role, each student's work, fail→pass check | 🟡 | `docs/external-sources.md`, `docs/start-comparison.md`, `OWNERSHIP.md`. Students must review first (NEXT_TASKS T1/T2) |
-| 3 Decision 1 | 🟡 | D4 or D5 (measured) in `DECISIONS.md` |
-| 4 Decision 2 | 🟡 | D10 (plan view, agreement test) or D9; D11 for layout |
+| 3 Decision 1 | 🟡 content ready | **D4**: `DECISIONS.md`, `docs/evidence/mutation-checks-2026-12-01.txt` |
+| 4 Decision 2 | 🟡 content ready | **D10**: `DECISIONS.md`, `tests/game/plan.test.ts`, `tests/game/campaign.test.ts`, screenshot 5 |
 | 5 Debugging story | 🟡 | **B4** (`BUG_LOG.md`, `docs/evidence/b4-*`); B3 as backup |
 | 6 Limitations | ✅ | README §Known limitations, D4 |
 

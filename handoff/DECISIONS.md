@@ -81,6 +81,13 @@ they own and can defend. Candidates are marked ★.
   | M3: collisions ignored (`resolveCollisions` no-op) | 6 | Scenario 0 ×2, Scenario 3 collision, crate explanation, Node-run check, timeline end tick |
 
   Each rule is guarded by the tests of the scenarios that depend on it.
+- **Re-measured on the 146-test suite (2026-12-01,
+  `docs/evidence/mutation-checks-2026-12-01.txt`):** M1 cars ignore lights →
+  **41 of 146** fail; M2 obstacles never block → **32 of 146**; M3 collisions
+  ignored → **41 of 146**; restored → 146/146. Under all three, **0** of the
+  consistency tests fail (determinism, browser pose = headless, plan view =
+  simulation).
+- **Chosen for the slides (decision 1; Siddharth's engine side).**
 - **What this does not establish:** the determinism tests and the
   browser-vs-headless tests (`tests/game/timeline.test.ts`) passed under
   **every** mutation. They show consistency (same input → same output; the
@@ -213,6 +220,7 @@ they own and can defend. Candidates are marked ★.
   above one star (`tests/game/campaign.test.ts`).
 - **Approval:** agent-made under Akshay's request. Kept by both students
   after review (reported by Siddharth, 2026-11-30, session 8).
+- **Chosen for the slides (decision 2; Akshay's game-layer side).**
 
 ## D11 Playback under the map; fit the screen; pin the map on phones — made (session 7)
 
