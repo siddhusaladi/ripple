@@ -37,7 +37,9 @@ frames used are listed in `src/game/sprites.ts`. Details:
 
 ## 5. Meaning of "daily puzzles"
 
-*Planned, not implemented.* The MVP ships one puzzle. The planned design:
+*Planned, not implemented.* Daily rotation was not built. Instead the game
+ships a fixed five-day campaign (Monday = Puzzle 001); see README §Scope
+changes since the proposal. The planned daily design:
 a curated catalog of hand-authored puzzle JSON files, each validated by
 `loadPuzzle` and covered by its own scenario tests. The puzzle for a date is
 `catalog[daysSinceUnixEpoch(dateUTC) mod catalog.length]`, so everyone gets

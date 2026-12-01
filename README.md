@@ -127,6 +127,18 @@ docs/             architecture, puzzle spec, sources, proposal feedback, evidenc
 handoff/          spec, current state, next tasks, decisions, bugs, ownership, session log, agent rules
 ```
 
+## Scope changes since the proposal
+
+| Proposal / early plan | What we built | Why (recorded in) |
+|---|---|---|
+| **Daily puzzles:** one puzzle per UTC day, picked from a catalog | A fixed **five-day campaign** (Monday–Friday) in a week menu. Each day unlocks after the previous one earns a star. **No daily rotation.** | In session 4 Akshay chose to own the game layer instead of the planned Puzzle 002 + daily-picker task (`handoff/SESSION_LOG.md` session 4, `handoff/OWNERSHIP.md`). The extra puzzles became campaign days. Daily selection is still a documented extension (`handoff/PROJECT_SPEC.md` §Planned extensions) |
+| **One puzzle**, Puzzle 001 (the MVP agreed after proposal feedback) | Puzzle 001 is Monday, unchanged since `start`. Tuesday–Friday add four more puzzles, each with hand-derived expected results (`docs/campaign-spec.md`) and tests | Sessions 5–6 (`handoff/SESSION_LOG.md`) |
+| **One change per replay** | One change per object; Thursday and Friday allow two objects per replay | DECISIONS D9, approved by Siddharth (engine owner) |
+| (not planned) | Star goals, hints, plan view, clue signs, sound and effects, phone layout | Sessions 5–7; DECISIONS D10, D11 |
+
+The simulation rules (`handoff/PROJECT_SPEC.md` §Simulation rules) and the
+14 original Puzzle 001 scenario tests have not changed since the `start` tag.
+
 ## Known limitations
 
 - At most one change per object per replay; a day allows one or two changes

@@ -26,8 +26,12 @@ rules; some edits save her and some do not.
 - Headless deterministic simulation with automated tests.
 
 Out of scope: accounts, servers, multiplayer, leaderboards, procedural maps,
-physics, multiple simultaneous edits, mid-run edits. Daily puzzles are a
-planned extension (see below), not part of the MVP.
+physics, mid-run edits. Daily puzzles are a planned extension (see below), not
+part of the MVP.
+
+Beyond the MVP (built in sessions 5–7, approved 2026-11-30): a five-day
+campaign (Puzzle 001 is Monday), up to two changed objects per replay on
+some days (D9). See README §Scope changes since the proposal.
 
 ## Architecture constraints
 
@@ -139,5 +143,5 @@ Derived by hand in `docs/puzzle-spec.md`; verified by
   at 00:00 UTC), e.g. `catalog[daysSinceEpoch(dateUTC) mod catalog.length]`,
   with the date injectable for tests. A finite catalog repeats in a documented
   rotation. No AI or external service generates puzzles.
-- Multiple edits per replay; more modification options per object; obstacles
-  appearing mid-run with re-routing.
+- Obstacles appearing mid-run with re-routing. (Multiple edits per replay and
+  several options per object were built in session 5, D9.)

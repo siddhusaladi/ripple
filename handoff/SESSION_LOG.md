@@ -224,3 +224,9 @@ reviewed all agent code and want to keep it, and approved D9. Updated
 `MANUAL_PLAYTEST.md` rows left for the students to fill in.
 
 **No code changes.**
+
+**Session 8, later:** clean clone of `1d3e217` from GitHub: `npm ci`,
+`npm test` 146/146, `npm run build` OK, `npm run demo:headless -- none`
+prints the Monday crash. Added README §Scope changes since the proposal (the
+final project guide asks for one); updated stale scope lines in
+`PROJECT_SPEC.md` and `docs/proposal-feedback.md` §5. Docs only.
