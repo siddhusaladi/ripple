@@ -9,6 +9,18 @@ students, it is marked **[FILL IN]**.
 - Course rule for the deck: important claims must be on the slides, each
   backed by committed evidence (`handoff/COURSE_REQUIREMENTS.md` §Final presentation).
 
+### Required elements checklist (from `handoff/COURSE_REQUIREMENTS.md`)
+
+Every item below must appear on a slide, as a short labeled line:
+
+- Slide 1: names · both UT EIDs · repo URL · commit SHA · audience · demo
+- Slide 2: starting code · libraries + versions · our components · agent's role ·
+  each student's work · a check that fails at `start` and passes now
+- Slides 3 and 4 (each decision): **Problem · Approach (selected) · Alternative ·
+  Why (rationale) · Agent's task · Code · Measurement · Result · Follow-up**
+- Slide 5 (debugging): Symptom · Investigation · Cause · Fix · Verification · Agent's role
+- Slide 6: a real unsupported case · what the tests don't establish · how we'd extend
+
 ---
 
 ## Slide 1 — What we built
@@ -78,8 +90,14 @@ students, it is marked **[FILL IN]**.
   (`docs/puzzle-spec.md`); later levels too (`docs/campaign-spec.md`).
 - **Alternatives:** outcome-only tests; snapshot tests recorded from the
   implementation (they would just confirm whatever the code does).
+- **Why:** an outcome-only test passes for a hardcoded shortcut; a test that pins
+  every event in the chain passes only if the general rules produce that chain,
+  and expectations written before the engine cannot be fitted to the code.
 - **Agent's task:** implement the engine to pass the pre-written tests without
   changing any expectation (rejection criterion 4).
+- **Code:** `tests/simulation/scenarios.test.ts` (14 tests, unchanged since
+  `start`), `tests/simulation/campaign-levels.test.ts`, derivations in
+  `docs/puzzle-spec.md` and `docs/campaign-spec.md`.
 - **Measurement (2026-12-01, 146-test suite):** we broke each core rule on
   purpose and ran the suite:
 
@@ -115,8 +133,13 @@ students, it is marked **[FILL IN]**.
 - **Alternatives:** (a) show the predicted outcome of the chosen changes (turns
   the puzzle into reading a result); (b) show nothing (guessing); (c) text
   hints only.
+- **Why:** (a) and (b) are the two failure modes. Intent-only facts make every
+  level solvable on paper: the derivations in `docs/campaign-spec.md` use exactly
+  what the plan view shows. (`handoff/DECISIONS.md` D10)
 - **Agent's task:** build `src/game/plan.ts` (pure TypeScript, tested) and the
   map/panel views; never run the morning forward in the plan view.
+- **Code:** `src/game/plan.ts`, `src/ui/planLayer.ts`, `src/game/GameScene.ts`
+  (route lines), `src/ui/controls.ts` (light strips, option chips); commit `012ceda`.
 - **Evidence:**
   - `tests/game/plan.test.ts`: every light schedule shown equals the
     simulation's signal state **at every tick, for every option of every light
@@ -128,6 +151,9 @@ students, it is marked **[FILL IN]**.
     12-of-105 count matched on the first run.
 - **Result:** Friday solved on paper, then replayed once: ★★★ and the 🧠
   Planner badge (observed in Chrome). Screenshot 5 shows the plan view.
+- **Follow-up:** a 🧠 Planner badge rewards three stars within a small number of
+  replays (`src/game/campaign.ts` `par`), and a test checks that every day still
+  has a three-star solution within its change limit (`tests/game/campaign.test.ts`).
 
 ## Slide 5 — Debugging story: B4 Space removed the player's change
 
@@ -145,6 +171,8 @@ students, it is marked **[FILL IN]**.
   one button and broke all the others. Hypothesis: `preventDefault()` on Space's
   keydown stops the browser's click. Tested in the live page with a click
   counter: it stayed at 1. Confirmed.
+- **Cause:** a keyboard shortcut that deferred to the browser's default button
+  activation, which re-clicked whichever panel button had focus.
 - **Fix:** Space always means play/pause and calls `preventDefault()`
   (`src/ui/controls.ts`); Enter still presses a focused button.
 - **Verification:** smoke test passed twice
